@@ -1,0 +1,17 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "TRT",
+  "RPR",
+  "TRT"
+ ],
+ "key": {
+  "P": "mechatech:titanium_plate",
+  "R": "mechatech:rubic_cobalt_ingot",
+  "T": "mechatech:titanium_steel_ingot"
+ },
+ "result": {
+  "id": "mechatech:armored_plate",
+  "count": 2
+ }
+}

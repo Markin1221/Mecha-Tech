@@ -1,0 +1,18 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PUP",
+  "WBW",
+  "PUP"
+ ],
+ "key": {
+  "B": "minecraft:redstone_block",
+  "P": "mechatech:titanium_plate",
+  "U": "mechatech:conductive_copper_ingot",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:energy_cell",
+  "count": 1
+ }
+}

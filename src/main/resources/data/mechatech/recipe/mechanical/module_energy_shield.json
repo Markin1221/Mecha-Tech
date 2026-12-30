@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PCP",
+  "WHW",
+  "DDD"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "D": "minecraft:diamond",
+  "H": "minecraft:shield",
+  "P": "mechatech:titanium_plate",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:module_energy_shield",
+  "count": 1
+ }
+}

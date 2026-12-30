@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "ARRA",
+  "CLLC",
+  "CLLC",
+  "ARRA"
+ ],
+ "key": {
+  "A": "mechatech:armored_plate",
+  "C": "mechatech:basic_circuit",
+  "L": "mechatech:energy_cell",
+  "R": "mechatech:rubic_cobalt_ingot"
+ },
+ "result": {
+  "id": "mechatech:reinforced_core",
+  "count": 1
+ }
+}

@@ -5,87 +5,627 @@
   "index": 0,
   "cases": [
    {
-    "when": "biped_legs",
-    "model": {
-     "type": "minecraft:model",
-     "model": "mechatech:item/part/biped_legs"
-    }
-   },
-   {
-    "when": "tread_legs",
-    "model": {
-     "type": "minecraft:model",
-     "model": "mechatech:item/part/tread_legs"
-    }
-   },
-   {
-    "when": "jumper_legs",
-    "model": {
-     "type": "minecraft:model",
-     "model": "mechatech:item/part/jumper_legs"
-    }
-   },
-   {
     "when": "biped_legs_hip",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/biped_legs_hip"
+     "model": "mechatech:item/part/biped_legs_hip",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "biped_legs_l",
+    "when": "biped_legs_up",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/biped_legs_l"
+     "model": "mechatech:item/part/biped_legs_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "biped_legs_r",
+    "when": "biped_legs_upm",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/biped_legs_r"
+     "model": "mechatech:item/part/biped_legs_upm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "tread_legs_hip",
+    "when": "biped_legs_low",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/tread_legs_hip"
+     "model": "mechatech:item/part/biped_legs_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "tread_legs_l",
+    "when": "biped_legs_lowm",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/tread_legs_l"
-    }
-   },
-   {
-    "when": "tread_legs_r",
-    "model": {
-     "type": "minecraft:model",
-     "model": "mechatech:item/part/tread_legs_r"
+     "model": "mechatech:item/part/biped_legs_lowm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
     "when": "jumper_legs_hip",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/jumper_legs_hip"
+     "model": "mechatech:item/part/jumper_legs_hip",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "jumper_legs_l",
+    "when": "jumper_legs_up",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/jumper_legs_l"
+     "model": "mechatech:item/part/jumper_legs_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
-    "when": "jumper_legs_r",
+    "when": "jumper_legs_upm",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/jumper_legs_r"
+     "model": "mechatech:item/part/jumper_legs_upm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "jumper_legs_low",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/jumper_legs_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "jumper_legs_lowm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/jumper_legs_lowm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "tread_legs_hip",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/tread_legs_hip",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "quad_legs_hip",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/quad_legs_hip",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "quad_legs_up",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/quad_legs_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "quad_legs_low",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/quad_legs_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_hip",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_hip",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_up",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_upm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_upm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_low",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_lowm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_lowm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_low2",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_low2",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs_low2m",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs_low2m",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "biped_legs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/biped_legs",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "jumper_legs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/jumper_legs",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "tread_legs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/tread_legs",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_legs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_legs",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "quad_legs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/quad_legs",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    }
   ],

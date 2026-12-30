@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "AEEA",
+  "CQQC",
+  "AWWA"
+ ],
+ "key": {
+  "A": "mechatech:armored_plate",
+  "C": "mechatech:basic_circuit",
+  "E": "mechatech:ether_crystal",
+  "Q": "mechatech:combustion_generator",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:ether_generator",
+  "count": 1
+ }
+}

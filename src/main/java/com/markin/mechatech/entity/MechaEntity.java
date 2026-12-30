@@ -49,11 +49,13 @@ import net.minecraft.world.phys.Vec3;
  * Mecha montado: entidade pilotável. As peças definem tamanho, vida, blindagem, velocidade, pulo, consumo e habilidades.
  * Clique direito = entrar. Agachado = compartimento (mochila de carga). Agachado com chave = empacotar.
  */
-public class MechaEntity extends LivingEntity {
+public class MechaEntity extends LivingEntity implements MechaLike {
 	private static final EntityDataAccessor<String> PARTS = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> ENERGY = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> COOLDOWN = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> COOLDOWN_MAX = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> COOLDOWN_B = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> COOLDOWN_B_MAX = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> SHIELD = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 
@@ -66,9 +68,7 @@ public class MechaEntity extends LivingEntity {
 	public final SimpleContainer storage = new SimpleContainer(27);
 
 	// ===== Animação (só no cliente) =====
-	public float animPos, animPosO, animSpeed, animSpeedO, air, airO, land, landO, actionAnim, actionAnimO;
-	private boolean wasOnGround = true;
-	private int fallTicks, lastAction;
+	private final MechaAnim anim = new MechaAnim();
 
 	public MechaEntity(EntityType<? extends MechaEntity> type, Level level) {
 		super(type, level);
@@ -91,6 +91,8 @@ public class MechaEntity extends LivingEntity {
 		builder.define(ENERGY, 0);
 		builder.define(COOLDOWN, 0);
 		builder.define(COOLDOWN_MAX, 1);
+		builder.define(COOLDOWN_B, 0);
+		builder.define(COOLDOWN_B_MAX, 1);
 		builder.define(SHIELD, 0);
 		builder.define(ACTION, 0);
 	}
@@ -109,12 +111,14 @@ public class MechaEntity extends LivingEntity {
 
 	public MechaLayout layout() {
 		data();
-		return layout;
+		return layout == null ? layout = new MechaLayout(cached == null ? MechaData.EMPTY : cached) : layout;
 	}
 
 	public int energy() { return entityData == null ? 0 : entityData.get(ENERGY); }
-	public int cooldown() { return entityData.get(COOLDOWN); }
-	public int cooldownMax() { return Math.max(1, entityData.get(COOLDOWN_MAX)); }
+	/** slot 0 = 1ª habilidade (botão direito), 1 = 2ª habilidade. */
+	public int cooldown(int slot) { return entityData.get(slot == 0 ? COOLDOWN : COOLDOWN_B); }
+	public int cooldownMax(int slot) { return entityData.get(slot == 0 ? COOLDOWN_MAX : COOLDOWN_B_MAX); }
+	public MechaAnim anim() { return anim; }
 	public int shield() { return entityData.get(SHIELD); }
 
 	public void setEnergy(int e) {
@@ -128,9 +132,9 @@ public class MechaEntity extends LivingEntity {
 		return true;
 	}
 
-	public void setCooldown(int ticks) {
-		entityData.set(COOLDOWN, ticks);
-		entityData.set(COOLDOWN_MAX, Math.max(1, ticks));
+	public void setCooldown(int slot, int ticks) {
+		entityData.set(slot == 0 ? COOLDOWN : COOLDOWN_B, ticks);
+		entityData.set(slot == 0 ? COOLDOWN_MAX : COOLDOWN_B_MAX, Math.max(1, ticks));
 	}
 
 	public void setShield(int ticks) { entityData.set(SHIELD, ticks); }
@@ -143,6 +147,28 @@ public class MechaEntity extends LivingEntity {
 		cached = null;
 		entityData.set(ENERGY, d.energy());
 		applyStats(true);
+		setHealth(Math.max(1, getMaxHealth() * d.extra().health() / 100f));
+	}
+
+	/** Muda peças/cores/dono sem mexer na vida. */
+	private void update(MechaData d) {
+		entityData.set(PARTS, d.encode());
+		cached = null;
+		applyStats(false);
+	}
+
+	/** Conserta desgaste das peças e vida (Estação de Recarga). */
+	public void repair(int wear, float hp) {
+		if (data().worn()) update(data().wearAll(-wear));
+		heal(hp);
+	}
+
+	/** Trava: sem dono = qualquer um; com dono = ele, o time dele ou quem está no criativo. */
+	public boolean allows(Player p) {
+		String owner = data().extra().owner();
+		if (owner.isEmpty() || owner.equals(p.getStringUUID()) || p.isCreative()) return true;
+		Player o = level().getPlayerByUUID(java.util.UUID.fromString(owner));
+		return o != null && o.isAlliedTo(p);
 	}
 
 	private void applyStats(boolean heal) {
@@ -152,6 +178,7 @@ public class MechaEntity extends LivingEntity {
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d.overweight() ? 0.05 : 0.07 + d.speed() * 0.014);
 		getAttribute(Attributes.STEP_HEIGHT).setBaseValue(Math.max(1.1, d.height() * 0.4));
 		getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(d.jump());
+		getAttribute(Attributes.CAMERA_DISTANCE).setBaseValue(2 + d.height() * 1.3); // 3ª pessoa longe o bastante pra ver o mecha
 		if (heal) setHealth(getMaxHealth());
 		refreshDimensions();
 	}
@@ -168,8 +195,8 @@ public class MechaEntity extends LivingEntity {
 	@Override
 	protected EntityDimensions getDefaultDimensions(Pose pose) {
 		if (entityData == null) return super.getDefaultDimensions(pose);
-		float h = data().height();
-		return EntityDimensions.scalable(h * 0.48f, h).withEyeHeight(layout().eyeY());
+		MechaLayout l = layout();
+		return EntityDimensions.scalable(l.width, l.height).withEyeHeight(l.eyeY);
 	}
 
 	@Override
@@ -199,7 +226,8 @@ public class MechaEntity extends LivingEntity {
 
 	public ItemStack toItem() {
 		ItemStack stack = new ItemStack(ModItems.MECHA);
-		stack.set(com.markin.mechatech.component.ModComponents.MECHA_DATA, data());
+		stack.set(com.markin.mechatech.component.ModComponents.MECHA_DATA,
+			data().withExtra(data().extra().withHealth(Math.max(1, Math.round(100 * getHealth() / getMaxHealth())))));
 		return stack;
 	}
 
@@ -214,6 +242,11 @@ public class MechaEntity extends LivingEntity {
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
 		ItemStack held = player.getItemInHand(hand);
+		if (!allows(player)) {
+			if (player instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("message.mechatech.locked").withColor(0xFF7060));
+			return InteractionResult.SUCCESS;
+		}
+		if (useTool(player, held)) return InteractionResult.SUCCESS;
 		if (player.isShiftKeyDown() && held.is(ModItems.WRENCH)) {
 			if (level() instanceof ServerLevel sl) {
 				ejectPassengers();
@@ -245,6 +278,36 @@ public class MechaEntity extends LivingEntity {
 		return InteractionResult.PASS;
 	}
 
+	/** Corante pinta (agachado = detalhes, com tinta brilhante na outra mão = luzes); célula abastece; trava define o dono. */
+	private boolean useTool(Player player, ItemStack held) {
+		net.minecraft.world.item.DyeColor dye = held.get(net.minecraft.core.component.DataComponents.DYE);
+		if (dye != null) {
+			if (level().isClientSide()) return true;
+			int layer = player.getOffhandItem().is(net.minecraft.world.item.Items.GLOW_INK_SAC) ? 2 : player.isShiftKeyDown() ? 1 : 0;
+			update(data().withExtra(data().extra().paint(layer, dye.getTextureDiffuseColor() & 0xFFFFFF)));
+			held.consume(1, player);
+			playSound(SoundEvents.DYE_USE, 1f, 1f);
+			return true;
+		}
+		if (held.is(ModItems.ENERGY_CELL)) {
+			int n = Math.min(com.markin.mechatech.items.EnergyCellItem.energy(held), data().maxEnergy() - energy());
+			if (n <= 0) return false;
+			if (level().isClientSide()) return true;
+			setEnergy(energy() + n);
+			held.set(com.markin.mechatech.component.ModComponents.EXO_ENERGY, com.markin.mechatech.items.EnergyCellItem.energy(held) - n);
+			playSound(SoundEvents.BEACON_POWER_SELECT, 0.8f, 1.6f);
+			return true;
+		}
+		if (held.is(ModItems.LOCK_MODULE) && data().extra().owner().isEmpty()) {
+			if (level().isClientSide()) return true;
+			update(data().withExtra(data().extra().withOwner(player.getStringUUID())));
+			held.consume(1, player);
+			playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 1.4f);
+			return true;
+		}
+		return false;
+	}
+
 	@Override
 	public LivingEntity getControllingPassenger() {
 		return getFirstPassenger() instanceof Player p ? p : null;
@@ -253,7 +316,7 @@ public class MechaEntity extends LivingEntity {
 	/** Piloto fica com os olhos dentro da cabeça do mecha. */
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dims, float scale) {
-		return new Vec3(0, Math.max(0, layout().eyeY() - passenger.getEyeHeight(Pose.STANDING)), 0);
+		return new Vec3(0, layout().eyeY - passenger.getEyeHeight(Pose.STANDING) + passenger.getVehicleAttachmentPoint(this).y, -layout().eyeZ).yRot(-yBodyRot * Mth.DEG_TO_RAD);
 	}
 
 	@Override
@@ -278,7 +341,7 @@ public class MechaEntity extends LivingEntity {
 			if (onGround()) {
 				setDeltaMovement(dm.x, getAttributeValue(Attributes.JUMP_STRENGTH), dm.z);
 				this.needsSync = true;
-			} else if (data().has("jet_backpack")) {
+			} else if (data().flies()) {
 				setDeltaMovement(dm.x, Math.min(dm.y + 0.09, 0.38), dm.z);
 			}
 		}
@@ -305,44 +368,35 @@ public class MechaEntity extends LivingEntity {
 			return;
 		}
 		ServerLevel sl = (ServerLevel) level();
-		if (cooldown() > 0) entityData.set(COOLDOWN, cooldown() - 1);
+		if (cooldown(0) > 0) entityData.set(COOLDOWN, cooldown(0) - 1);
+		if (cooldown(1) > 0) entityData.set(COOLDOWN_B, cooldown(1) - 1);
+		// Núcleo e mochila de Éter recarregam sozinhos
+		int regen = (data().extra().core() == 2 ? 4 : 0) + (data().has("ether_backpack") ? 8 : 0);
+		if (regen > 0 && tickCount % 10 == 0) setEnergy(energy() + regen * 10);
 		if (shield() > 0) setShield(shield() - 1);
 		if (getFirstPassenger() instanceof ServerPlayer sp) {
 			Input in = sp.getLastClientInput();
 			boolean moving = in.forward() || in.backward() || in.left() || in.right();
 			int use = 0;
 			if (moving) use += data().usage();
-			if (in.jump() && !onGround() && data().has("jet_backpack")) use += data().usage() * 3;
+			if (in.jump() && !onGround() && data().flies()) use += data().usage() * 3;
 			if (use > 0 && energy() > 0 && !sp.isCreative()) setEnergy(energy() - use);
 			if (tickCount % 10 == 0) MechaAbilities.applyPilot(sp, this);
 			if (tickCount % 20 == 0) MechaAbilities.headScan(sp, this, sl);
+			if (moving && tickCount % 4 == 0 && data().scale() >= 150) MechaAbilities.trample(sl, this);
 		}
 	}
 
 	private void clientAnim() {
-		animPosO = animPos; animSpeedO = animSpeed; airO = air; landO = land; actionAnimO = actionAnim;
-		double dx = getX() - xo, dz = getZ() - zo;
-		float dist = (float) Math.sqrt(dx * dx + dz * dz);
-		float h = Math.max(1.5f, data().height());
-		animSpeed += (Math.min(1f, dist * 9f / h) - animSpeed) * 0.3f;
-		animPos += dist * (Mth.TWO_PI / (h * 0.95f));
-		boolean ground = onGround();
-		air += ((ground ? 0f : 1f) - air) * 0.25f;
-		fallTicks = ground ? 0 : fallTicks + 1;
-		if (ground && !wasOnGround) land = 1f;
-		wasOnGround = ground;
-		land *= 0.82f;
-		int act = entityData.get(ACTION);
-		if (act != lastAction) { lastAction = act; actionAnim = 1f; }
-		actionAnim = Math.max(0, actionAnim - 0.08f);
-		if (!ground && getFirstPassenger() instanceof Player p && JUMP_KEY.test(p) && data().has("jet_backpack") && energy() > 0) {
+		anim.tick(this, data().height(), entityData.get(ACTION));
+		if (!onGround() && getFirstPassenger() instanceof Player p && JUMP_KEY.test(p) && data().flies() && energy() > 0) {
 			MechaLayout l = layout();
 			float r = Mth.DEG_TO_RAD * yBodyRot;
 			double bx = getX() + Mth.sin(r) * l.packZ, bz = getZ() - Mth.cos(r) * l.packZ;
 			for (int s = -1; s <= 1; s += 2) {
 				double ox = Mth.cos(r) * s * l.pack * 0.3, oz = Mth.sin(r) * s * l.pack * 0.3;
-				level().addParticle(ParticleTypes.FLAME, bx + ox, getY() + l.torsoBottom, bz + oz, 0, -0.3, 0);
-				level().addParticle(ParticleTypes.SMOKE, bx + ox, getY() + l.torsoBottom - 0.2, bz + oz, 0, -0.1, 0);
+				level().addParticle(ParticleTypes.FLAME, bx + ox, getY() + l.packY - l.pack * 0.35, bz + oz, 0, -0.3, 0);
+				level().addParticle(ParticleTypes.SMOKE, bx + ox, getY() + l.packY - l.pack * 0.35 - 0.2, bz + oz, 0, -0.1, 0);
 			}
 		}
 	}
@@ -355,13 +409,27 @@ public class MechaEntity extends LivingEntity {
 			amount *= 0.25f;
 			level.playSound(null, blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 1f, 0.7f);
 		}
-		return super.hurtServer(level, source, amount);
+		if (!super.hurtServer(level, source, amount)) return false;
+		// O golpe também desgasta uma peça; a 100% ela para de funcionar
+		int i = random.nextInt(6);
+		MechaPartData part = data().parts().get(i);
+		if (isAlive() && MechaData.present(part) && !part.broken()) {
+			MechaPartData hit = part.withWear(part.wear() + Math.max(1, Math.round(amount * 120 / getMaxHealth())));
+			update(data().withPart(i, hit));
+			if (hit.broken()) {
+				level.playSound(null, blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.NEUTRAL, 1.5f, 0.6f);
+				if (getFirstPassenger() instanceof ServerPlayer sp) sp.sendSystemMessage(Component.translatable("message.mechatech.part_broken",
+					Component.translatable("part.mechatech." + part.variant())).withColor(0xFF7060));
+			}
+		}
+		return true;
 	}
 
 	@Override
 	public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
 		if (distance > 3 && level() instanceof ServerLevel sl) {
 			sl.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 1.5f, 0.5f);
+			if (data().scale() >= 150) MechaAbilities.shockwave(sl, this, data().height() * 0.7, 6 + data().power() * 0.4f);
 		}
 		return super.causeFallDamage(distance, multiplier * 0.25f, source);
 	}
@@ -370,7 +438,8 @@ public class MechaEntity extends LivingEntity {
 	protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
 		dropStorage(level);
 		for (MechaPartData p : data().parts()) {
-			if (MechaData.present(p)) spawnAtLocation(level, PartForgeBlockEntity.createPart(p.def(), p.scale()));
+			if (MechaData.present(p)) spawnAtLocation(level, p.broken() ? new ItemStack(ModItems.MECHA_SCRAP, 2)
+				: PartForgeBlockEntity.createPart(p.def(), p, data().extra()));
 		}
 	}
 

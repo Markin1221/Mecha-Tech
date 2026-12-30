@@ -1,0 +1,17 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PXP",
+  "WCW"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "P": "mechatech:titanium_plate",
+  "W": "mechatech:coated_copper_wire",
+  "X": "minecraft:tripwire_hook"
+ },
+ "result": {
+  "id": "mechatech:lock_module",
+  "count": 1
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "AEEA",
+  "EOOE",
+  "EOOE",
+  "AEEA"
+ ],
+ "key": {
+  "A": "mechatech:armored_plate",
+  "E": "mechatech:ether_crystal",
+  "O": "mechatech:reinforced_core"
+ },
+ "result": {
+  "id": "mechatech:ether_core",
+  "count": 1
+ }
+}

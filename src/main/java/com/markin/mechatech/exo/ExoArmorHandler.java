@@ -40,6 +40,7 @@ public final class ExoArmorHandler {
 	private static final Identifier JUMP_ID = MechaTech.id("exo_jump");
 	private static final Identifier JUMP_FALL_ID = MechaTech.id("exo_jump_fall");
 	private static final Identifier BREATH_ID = MechaTech.id("exo_breath");
+	private static final Identifier ABSORB_ID = MechaTech.id("exo_absorb");
 	private static final Identifier NO_ARMOR_ID = MechaTech.id("exo_unpowered_armor");
 	private static final Identifier NO_TOUGH_ID = MechaTech.id("exo_unpowered_toughness");
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -58,6 +59,27 @@ public final class ExoArmorHandler {
 		});
 	}
 
+	/** A peça certa está vestida, com energia e com o módulo? (serve no cliente e no servidor) */
+	public static boolean hasModule(net.minecraft.world.entity.player.Player p, ExoModule module) {
+		for (int i = 0; i < 4; i++) {
+			ItemStack piece = p.getItemBySlot(SLOTS[i]);
+			if (TYPES[i] != module.piece || !ExoArmorItem.hasPower(piece)) continue;
+			return piece.getOrDefault(ModComponents.EXO_MODULES, ItemContainerContents.EMPTY).nonEmptyItemCopyStream()
+				.anyMatch(s -> s.getItem() instanceof ExoModuleItem m && m.module == module);
+		}
+		return false;
+	}
+
+	/** Pulo duplo / mini-jato: o movimento é do cliente; aqui gasta energia e zera a queda. */
+	public static void boost(ServerPlayer p, ExoModule module, int cost) {
+		if (!hasModule(p, module)) return;
+		p.resetFallDistance();
+		ItemStack boots = p.getItemBySlot(EquipmentSlot.FEET);
+		if (!p.isCreative()) ExoArmorItem.setEnergy(boots, ExoArmorItem.getEnergy(boots) - cost);
+		p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, p.getX(), p.getY(), p.getZ(), 6, 0.2, 0.05, 0.2, 0.02);
+		p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.6f);
+	}
+
 	private static void onTick(MinecraftServer server) {
 		if (server.getTickCount() % 20 != 0) return;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -73,7 +95,7 @@ public final class ExoArmorHandler {
 
 	private static void update(ServerPlayer player) {
 		boolean inCabin = isInCabin(player);
-		boolean step = false, fall = false, strength = false, shield = false, speed = false, jump = false, breath = false;
+		boolean step = false, fall = false, strength = false, shield = false, speed = false, jump = false, breath = false, absorb = false;
 		double lostArmor = 0, lostTough = 0;
 
 		for (int i = 0; i < 4; i++) {
@@ -105,6 +127,8 @@ public final class ExoArmorHandler {
 					case SPEED -> { speed = true; yield player.isSprinting(); }
 					case JUMP_BOOST -> { jump = true; yield true; }
 					case STEP_ASSIST -> { step = true; yield true; }
+					case ENERGY_SHIELD -> { absorb = true; yield player.getAbsorptionAmount() < 8; }
+					case ENERGY_HUD, DOUBLE_JUMP, MINI_JET -> true;
 					case FALL_DAMPING -> {
 						fall = true;
 						yield !player.onGround();
@@ -128,6 +152,8 @@ public final class ExoArmorHandler {
 		modifier(player, Attributes.JUMP_STRENGTH, JUMP_ID, jump ? 0.15 : 0);
 		modifier(player, Attributes.SAFE_FALL_DISTANCE, JUMP_FALL_ID, jump ? 2 : 0);
 		modifier(player, Attributes.OXYGEN_BONUS, BREATH_ID, breath ? 1000 : 0);
+		modifier(player, Attributes.MAX_ABSORPTION, ABSORB_ID, absorb ? 8 : 0);
+		if (absorb && player.getAbsorptionAmount() < 8 && player.tickCount - player.getLastHurtByMobTimestamp() > 60) player.setAbsorptionAmount(Math.min(8, player.getAbsorptionAmount() + 1));
 		modifier(player, Attributes.ARMOR, NO_ARMOR_ID, -lostArmor);
 		modifier(player, Attributes.ARMOR_TOUGHNESS, NO_TOUGH_ID, -lostTough);
 	}

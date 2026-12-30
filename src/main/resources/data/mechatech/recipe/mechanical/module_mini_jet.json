@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PCP",
+  "WZW",
+  "S S"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "P": "mechatech:titanium_plate",
+  "S": "mechatech:servo_motor",
+  "W": "mechatech:coated_copper_wire",
+  "Z": "minecraft:blaze_powder"
+ },
+ "result": {
+  "id": "mechatech:module_mini_jet",
+  "count": 1
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:book",
+  "minecraft:iron_ingot",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "minecraft:written_book",
+  "components": {
+   "minecraft:written_book_content": {
+    "title": "Manual Mecha-Tech",
+    "author": "Mecha-Tech",
+    "pages": [
+     {
+      "translate": "guide.mechatech.1"
+     },
+     {
+      "translate": "guide.mechatech.2"
+     },
+     {
+      "translate": "guide.mechatech.3"
+     },
+     {
+      "translate": "guide.mechatech.4"
+     },
+     {
+      "translate": "guide.mechatech.5"
+     },
+     {
+      "translate": "guide.mechatech.6"
+     },
+     {
+      "translate": "guide.mechatech.7"
+     },
+     {
+      "translate": "guide.mechatech.8"
+     },
+     {
+      "translate": "guide.mechatech.9"
+     },
+     {
+      "translate": "guide.mechatech.10"
+     }
+    ]
+   }
+  }
+ }
+}

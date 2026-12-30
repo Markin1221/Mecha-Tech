@@ -1,0 +1,18 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "T T",
+  " C ",
+  " T ",
+  " P "
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "P": "mechatech:titanium_plate",
+  "T": "mechatech:titanium_steel_ingot"
+ },
+ "result": {
+  "id": "mechatech:dismantle_key",
+  "count": 1
+ }
+}

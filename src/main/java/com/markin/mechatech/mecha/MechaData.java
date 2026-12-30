@@ -14,7 +14,11 @@ import net.minecraft.network.codec.StreamCodec;
  * Encaixe vazio = variante "".
  */
 public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData armLeft, MechaPartData armRight,
-						MechaPartData legs, MechaPartData backpack, int energy) {
+						MechaPartData legs, MechaPartData backpack, int energy, MechaExtra extra) {
+	public MechaData(MechaPartData head, MechaPartData torso, MechaPartData armLeft, MechaPartData armRight, MechaPartData legs, MechaPartData backpack, int energy) {
+		this(head, torso, armLeft, armRight, legs, backpack, energy, MechaExtra.DEFAULT);
+	}
+
 	public static final MechaPartData NONE = new MechaPartData("", 100);
 	public static final MechaData EMPTY = new MechaData(NONE, NONE, NONE, NONE, NONE, NONE, 0);
 
@@ -29,7 +33,8 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 		P.optionalFieldOf("arm_right", NONE).forGetter(MechaData::armRight),
 		P.optionalFieldOf("legs", NONE).forGetter(MechaData::legs),
 		P.optionalFieldOf("backpack", NONE).forGetter(MechaData::backpack),
-		Codec.INT.optionalFieldOf("energy", 0).forGetter(MechaData::energy)
+		Codec.INT.optionalFieldOf("energy", 0).forGetter(MechaData::energy),
+		MechaExtra.CODEC.optionalFieldOf("extra", MechaExtra.DEFAULT).forGetter(MechaData::extra)
 	).apply(i, MechaData::new));
 	public static final StreamCodec<RegistryFriendlyByteBuf, MechaData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
@@ -42,7 +47,29 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 	}
 
 	public MechaData withEnergy(int e) {
-		return new MechaData(head, torso, armLeft, armRight, legs, backpack, Math.max(0, Math.min(e, maxEnergy())));
+		return new MechaData(head, torso, armLeft, armRight, legs, backpack, Math.max(0, Math.min(e, maxEnergy())), extra);
+	}
+
+	public MechaData withExtra(MechaExtra x) {
+		return new MechaData(head, torso, armLeft, armRight, legs, backpack, energy, x);
+	}
+
+	/** Troca a peça do encaixe i (0 cabeça, 1 torso, 2 braço E, 3 braço D, 4 pernas, 5 mochila). */
+	public MechaData withPart(int i, MechaPartData p) {
+		return new MechaData(i == 0 ? p : head, i == 1 ? p : torso, i == 2 ? p : armLeft, i == 3 ? p : armRight,
+			i == 4 ? p : legs, i == 5 ? p : backpack, energy, extra);
+	}
+
+	/** Soma desgaste em todas as peças (negativo = conserta). */
+	public MechaData wearAll(int delta) {
+		MechaData d = this;
+		for (int i = 0; i < 6; i++) if (present(parts().get(i))) d = d.withPart(i, d.parts().get(i).withWear(d.parts().get(i).wear() + delta));
+		return d;
+	}
+
+	public boolean worn() {
+		for (MechaPartData p : parts()) if (present(p) && p.wear() > 0) return true;
+		return extra.health() < 100;
 	}
 
 	public boolean complete() {
@@ -66,7 +93,7 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 
 	/** Velocidade (0..~12): pernas + jato, menos o peso extra. */
 	public int speed() {
-		return Math.max(1, sum(MechaPartData::speed) - Math.max(0, (weight() - 80) / 25));
+		return Math.max(1, sum(MechaPartData::speed) - Math.max(0, (weight() * 10000 / (scale() * scale()) - 80) / 25));
 	}
 
 	/** Maior escala entre as peças: define o tamanho do mecha e qual Montadora precisa. */
@@ -77,12 +104,11 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 	}
 
 	public float height() {
-		float legs = present(this.legs) ? this.legs.scale() : 100, t = present(torso) ? torso.scale() : 100, h = present(head) ? head.scale() : 100;
-		return BASE_HEIGHT * (legs * 0.36f + t * 0.40f + h * 0.24f) / 100f;
+		return new MechaLayout(this).height;
 	}
 
 	public int maxEnergy() {
-		int base = 40000;
+		int base = switch (extra.core()) { case 1 -> 120000; case 2 -> 400000; default -> 40000; };
 		if (present(backpack) && backpack.variant().equals("battery_backpack")) base += 80000 * backpack.scale() / 100;
 		return base;
 	}
@@ -90,36 +116,36 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 	public int maxHealth() { return 40 + armor() * 2; }
 
 	public boolean has(String variant) {
-		for (MechaPartData p : parts()) if (p.variant().equals(variant)) return true;
+		for (MechaPartData p : parts()) if (p.variant().equals(variant) && !p.broken()) return true;
 		return false;
 	}
+
+	public boolean flies() { return has("jet_backpack") || has("ether_backpack"); }
 
 	public float jump() {
 		if (!present(legs)) return 0.5f;
 		return switch (legs.variant()) {
 			case "jumper_legs" -> 1.05f;
-			case "tread_legs" -> 0.42f;
+			case "beast_legs" -> 0.85f;
+			case "tread_legs", "quad_legs" -> 0.42f;
 			default -> 0.62f;
 		};
 	}
 
 	// ===== Texto compacto pra sincronizar com o cliente (entidade) =====
-	public String encode() {
+	public String encode() { // peças;peças;...;extra
 		StringBuilder b = new StringBuilder();
-		for (MechaPartData p : parts()) b.append(p.variant()).append(':').append(p.scale()).append(';');
-		return b.toString();
+		for (MechaPartData p : parts()) b.append(p.variant()).append(':').append(p.scale()).append(':').append(p.wear()).append(';');
+		return b.append(extra.encode()).toString();
 	}
 
 	public static MechaData decode(String s, int energy) {
 		MechaPartData[] a = {NONE, NONE, NONE, NONE, NONE, NONE};
 		String[] parts = s.split(";");
 		for (int i = 0; i < parts.length && i < 6; i++) {
-			int c = parts[i].indexOf(':');
-			if (c <= 0) continue;
-			try {
-				a[i] = new MechaPartData(parts[i].substring(0, c), Integer.parseInt(parts[i].substring(c + 1)));
-			} catch (NumberFormatException ignored) { }
+			String[] f = parts[i].split(":");
+			if (f.length == 3 && !f[0].isEmpty()) a[i] = new MechaPartData(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]));
 		}
-		return new MechaData(a[0], a[1], a[2], a[3], a[4], a[5], energy);
+		return new MechaData(a[0], a[1], a[2], a[3], a[4], a[5], energy, parts.length > 6 ? MechaExtra.decode(parts[6]) : MechaExtra.DEFAULT);
 	}
 }

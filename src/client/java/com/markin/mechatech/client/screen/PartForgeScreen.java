@@ -68,13 +68,14 @@ public class PartForgeScreen extends AbstractContainerScreen<PartForgeMenu> {
 		PartVariant v = menu.variant();
 		if (v != null) {
 			List<PartVariant.Cost> costs = v.cost();
+			int factor = PartVariant.costFactor(menu.scale());
 			for (int i = 0; i < costs.size() && i < 4; i++) {
 				PartVariant.Cost c = costs.get(i);
 				ItemStack icon = c.ingredient().items().findFirst().map(Holder::value).map(Item::getDefaultInstance).orElse(ItemStack.EMPTY);
 				int x = leftPos + 10 + i * 22, y = topPos + REQ_Y;
 				g.fakeItem(icon, x, y);
-				boolean ok = menu.countOf(c) >= c.count();
-				g.itemDecorations(this.font, icon, x, y, (ok ? "§a" : "§c") + c.count());
+				boolean ok = menu.countOf(c) >= c.count() * factor;
+				g.itemDecorations(this.font, icon, x, y, (ok ? "§a" : "§c") + c.count() * factor);
 			}
 		}
 	}
@@ -133,7 +134,7 @@ public class PartForgeScreen extends AbstractContainerScreen<PartForgeMenu> {
 					PartVariant.Cost c = v.cost().get(i);
 					ItemStack icon = c.ingredient().items().findFirst().map(Holder::value).map(Item::getDefaultInstance).orElse(ItemStack.EMPTY);
 					g.setComponentTooltipForNextFrame(font, List.of(icon.getHoverName(),
-						Component.translatable("gui.mechatech.have_need", menu.countOf(c), c.count()).withColor(0xA0B0C0)), mouseX, mouseY);
+						Component.translatable("gui.mechatech.have_need", menu.countOf(c), c.count() * com.markin.mechatech.mecha.PartVariant.costFactor(menu.scale())).withColor(0xA0B0C0)), mouseX, mouseY);
 				}
 			}
 		}

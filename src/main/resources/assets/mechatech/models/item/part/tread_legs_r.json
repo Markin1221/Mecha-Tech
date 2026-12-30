@@ -96,7 +96,8 @@
       9.5,
       14.8,
       10.5
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#plate",
@@ -105,7 +106,8 @@
       9.5,
       14.8,
       10.5
-     ]
+     ],
+     "tintindex": 0
     },
     "east": {
      "texture": "#plate",
@@ -114,7 +116,8 @@
       9.5,
       13.8,
       10.5
-     ]
+     ],
+     "tintindex": 0
     },
     "west": {
      "texture": "#plate",
@@ -123,7 +126,8 @@
       9.5,
       13.8,
       10.5
-     ]
+     ],
+     "tintindex": 0
     },
     "up": {
      "texture": "#plate",
@@ -132,7 +136,8 @@
       2.2,
       14.8,
       13.8
-     ]
+     ],
+     "tintindex": 0
     },
     "down": {
      "texture": "#plate",
@@ -141,7 +146,8 @@
       2.2,
       14.8,
       13.8
-     ]
+     ],
+     "tintindex": 0
     }
    }
   },
@@ -368,7 +374,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -377,7 +384,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -386,7 +394,8 @@
       12.7,
       6.1,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -395,7 +404,8 @@
       12.7,
       6.1,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -404,7 +414,8 @@
       5,
       9.9,
       6.1
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -413,7 +424,8 @@
       5,
       9.9,
       6.1
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },
@@ -436,7 +448,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -445,7 +458,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -454,7 +468,8 @@
       12.7,
       8.6,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -463,7 +478,8 @@
       12.7,
       8.6,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -472,7 +488,8 @@
       7.5,
       9.9,
       8.6
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -481,7 +498,8 @@
       7.5,
       9.9,
       8.6
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },
@@ -504,7 +522,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -513,7 +532,8 @@
       12.7,
       9.9,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -522,7 +542,8 @@
       12.7,
       11.1,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -531,7 +552,8 @@
       12.7,
       11.1,
       13.8
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -540,7 +562,8 @@
       10,
       9.9,
       11.1
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -549,7 +572,8 @@
       10,
       9.9,
       11.1
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },
@@ -640,7 +664,8 @@
       8.8,
       14.1,
       9.5
-     ]
+     ],
+     "tintindex": 2
     },
     "south": {
      "texture": "#glow",
@@ -649,7 +674,8 @@
       8.8,
       14.1,
       9.5
-     ]
+     ],
+     "tintindex": 2
     },
     "east": {
      "texture": "#glow",
@@ -658,7 +684,8 @@
       8.8,
       13.4,
       9.5
-     ]
+     ],
+     "tintindex": 2
     },
     "west": {
      "texture": "#glow",
@@ -667,7 +694,8 @@
       8.8,
       13.4,
       9.5
-     ]
+     ],
+     "tintindex": 2
     },
     "up": {
      "texture": "#glow",
@@ -676,7 +704,8 @@
       12,
       14.1,
       13.4
-     ]
+     ],
+     "tintindex": 2
     },
     "down": {
      "texture": "#glow",
@@ -685,7 +714,8 @@
       12,
       14.1,
       13.4
-     ]
+     ],
+     "tintindex": 2
     }
    },
    "light_emission": 15

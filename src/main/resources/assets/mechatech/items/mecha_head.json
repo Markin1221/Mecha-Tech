@@ -8,21 +8,120 @@
     "when": "sensor_head",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/sensor_head"
+     "model": "mechatech:item/part/sensor_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
     "when": "radar_head",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/radar_head"
+     "model": "mechatech:item/part/radar_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
     "when": "thermal_head",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/thermal_head"
+     "model": "mechatech:item/part/thermal_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "colossus_head",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/colossus_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_head",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    }
   ],

@@ -1,0 +1,20 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "CUUC",
+  "PLLP",
+  "IWWI"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "I": "minecraft:iron_block",
+  "L": "mechatech:energy_cell",
+  "P": "mechatech:titanium_plate",
+  "U": "mechatech:conductive_copper_ingot",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:recharge_station",
+  "count": 1
+ }
+}

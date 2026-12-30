@@ -13,6 +13,16 @@ public record PartVariant(String id, PartType type, int weight, int armor, int p
 
 	public record Cost(Ingredient ingredient, int count) {}
 
+	/** Peça gigante gasta mais material: x1 até 130%, x2 até 190%, x3 acima. */
+	public static int costFactor(int scale) {
+		return scale <= 130 ? 1 : scale <= 190 ? 2 : 3;
+	}
+
+	/** Só cai de inimigos: não aparece na Forja. */
+	public boolean exclusive() {
+		return cost.isEmpty();
+	}
+
 	public static Cost cost(net.minecraft.world.level.ItemLike item, int count) {
 		return new Cost(Ingredient.of(item), count);
 	}

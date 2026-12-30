@@ -1,0 +1,17 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PCP",
+  "WJW"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "J": "minecraft:compass",
+  "P": "mechatech:titanium_plate",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:module_energy_hud",
+  "count": 1
+ }
+}

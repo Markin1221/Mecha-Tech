@@ -15,12 +15,15 @@ import com.markin.mechatech.client.render.ExoArmorRenderer;
 import com.markin.mechatech.items.ModItems;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import com.markin.mechatech.entity.ModEntities;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 
 public class MechaTechClient implements ClientModInitializer {
-	private static boolean wasRiding, wasUse;
+	private static boolean wasRiding;
 	private static net.minecraft.client.CameraType previousCamera;
 
 	@Override
@@ -35,6 +38,13 @@ public class MechaTechClient implements ClientModInitializer {
 		BlockEntityRenderers.register(ModBlockEntities.MECHA_ASSEMBLER, com.markin.mechatech.client.render.MechaAssemblerRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(com.markin.mechatech.entity.ModEntities.MECHA,
 			com.markin.mechatech.client.render.MechaEntityRenderer::new);
+		for (var type : java.util.List.of(ModEntities.SCRAP_DRONE, ModEntities.PATROL_MECHA, ModEntities.INFERNAL_MECHA, ModEntities.ETHER_COLOSSUS)) {
+			net.minecraft.client.renderer.entity.EntityRenderers.register(type, com.markin.mechatech.client.render.MechaEntityRenderer::new);
+		}
+		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.WRECK, com.markin.mechatech.client.render.MechaWreckRenderer::new);
+		MenuScreens.register(ModMenus.DISMANTLE, com.markin.mechatech.client.screen.DismantleScreen::new);
+		KeyMapping second = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.second_ability",
+			org.lwjgl.glfw.GLFW.GLFW_KEY_R, KeyMapping.Category.register(com.markin.mechatech.MechaTech.id("mechatech"))));
 		MenuScreens.register(com.markin.mechatech.menu.ModMenus.MECHA_ASSEMBLER, com.markin.mechatech.client.screen.MechaAssemblerScreen::new);
 		// Câmera em 3ª pessoa enquanto pilota o mecha
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -47,16 +57,17 @@ public class MechaTechClient implements ClientModInitializer {
 			}
 			wasRiding = riding;
 			MechaHud.tick();
-			// Botão direito dentro do mecha = habilidade do braço
-			boolean use = riding && mc.screen == null && mc.options.keyUse.isDown();
-			if (use && !wasUse) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(0));
-			wasUse = use;
+			// Tecla R = 2ª habilidade
+			while (second.consumeClick()) if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(1));
+			ExoClient.tick(mc);
 		});
 		// Painel do piloto (e esconde os corações de montaria do vanilla)
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("mecha_hud"), MechaHud::render);
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(
 			net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MOUNT_HEALTH,
 			old -> (g, dt) -> { if (MechaHud.mecha() == null) old.extractRenderState(g, dt); });
+
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("exo_hud"), ExoClient::renderHud);
 
 		// Animação da Forja de Peças
 		BlockEntityRenderers.register(ModBlockEntities.PART_FORGE, PartForgeRenderer::new);

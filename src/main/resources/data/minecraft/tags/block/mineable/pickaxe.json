@@ -21,6 +21,8 @@
   "mechatech:part_forge",
   "mechatech:mecha_assembler_3",
   "mechatech:mecha_assembler_4",
-  "mechatech:mecha_assembler_5"
+  "mechatech:mecha_assembler_5",
+  "mechatech:ether_generator",
+  "mechatech:recharge_station"
  ]
 }

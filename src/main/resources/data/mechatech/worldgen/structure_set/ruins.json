@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 918273645,
+  "separation": 10,
+  "spacing": 30
+ },
+ "structures": [
+  {
+   "structure": "mechatech:ruins",
+   "weight": 1
+  }
+ ]
+}

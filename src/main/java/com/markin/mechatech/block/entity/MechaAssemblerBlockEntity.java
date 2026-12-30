@@ -5,6 +5,7 @@ import com.markin.mechatech.component.ModComponents;
 import com.markin.mechatech.items.MechaItem;
 import com.markin.mechatech.items.ModItems;
 import com.markin.mechatech.mecha.MechaData;
+import com.markin.mechatech.mecha.MechaExtra;
 import com.markin.mechatech.mecha.MechaPartData;
 import com.markin.mechatech.mecha.PartType;
 import com.markin.mechatech.menu.MechaAssemblerMenu;
@@ -33,20 +34,22 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * Montadora de Mecha. Slots: 0 cabeça, 1 torso, 2 braço esq., 3 braço dir., 4 pernas, 5 mochila (opcional), 6 mecha pronto.
- * Monta peça por peça (7 s cada) e depois carrega o mecha que estiver na saída.
+ * Montadora de Mecha. Slots: 0 cabeça, 1 torso, 2 braço esq., 3 braço dir., 4 pernas, 5 mochila (opcional), 6 mecha pronto, 7 núcleo (opcional até 110%).
+ * Monta peça por peça (7 s cada); depois é o hangar: carrega, conserta e desmonta o mecha que estiver na saída.
  */
 public class MechaAssemblerBlockEntity extends MachineBlockEntity implements MenuProvider {
 	public static final int CAPACITY = 200000, INPUT = 2048, USAGE = 40, PART_TIME = 140, CHARGE = 400;
-	public static final int OUTPUT = 6;
+	public static final int OUTPUT = 6, CORE = 7;
 	public static final PartType[] SLOT_TYPES = {PartType.HEAD, PartType.TORSO, PartType.ARM, PartType.ARM, PartType.LEGS, PartType.BACKPACK};
 
 	// Status mostrado na tela
-	public static final int IDLE = 0, MISSING = 1, TOO_BIG = 2, OVERWEIGHT = 3, OUTPUT_FULL = 4, NO_POWER = 5, BUILDING = 6, CHARGING = 7, READY = 8;
+	public static final int IDLE = 0, MISSING = 1, TOO_BIG = 2, OVERWEIGHT = 3, OUTPUT_FULL = 4, NO_POWER = 5, BUILDING = 6, CHARGING = 7, READY = 8, HOLD = 9, WEAK_CORE = 10, REPAIRING = 11;
 
 	private int progress, total = 1, status;
 	private long buildStart;
 	private int signature;
+	private boolean hold; // desmontado: espera o jogador trocar peças e apertar Montar
+	private MechaExtra keep = MechaExtra.DEFAULT; // cores e dono do mecha desmontado
 	private int stall; // ticks seguidos sem energia
 
 	public final ContainerData data = new ContainerData() {
@@ -81,7 +84,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 	};
 
 	public MechaAssemblerBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.MECHA_ASSEMBLER, pos, state, 7, CAPACITY, INPUT, 0);
+		super(ModBlockEntities.MECHA_ASSEMBLER, pos, state, 8, CAPACITY, INPUT, 0);
 	}
 
 	public int size() {
@@ -98,6 +101,32 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 		return d != null && d.def() != null && d.def().type() == SLOT_TYPES[slot];
 	}
 
+	public static int core(ItemStack s) {
+		return s.is(ModItems.ETHER_CORE) ? 2 : s.is(ModItems.REINFORCED_CORE) ? 1 : 0;
+	}
+
+	/** Botão da tela: desmonta o mecha da saída ou libera a montagem. */
+	public void button() {
+		if (hold) {
+			hold = false;
+			return;
+		}
+		ItemStack out = items.get(OUTPUT);
+		if (!out.is(ModItems.MECHA)) return;
+		for (int i = 0; i < 8; i++) if (i != OUTPUT && !items.get(i).isEmpty()) return;
+		MechaData d = MechaItem.data(out);
+		for (int i = 0; i < 6; i++) {
+			MechaPartData p = d.parts().get(i);
+			if (MechaData.present(p)) items.set(i, PartForgeBlockEntity.createPart(p.def(), p, d.extra()));
+		}
+		if (d.extra().core() > 0) items.set(CORE, new ItemStack(d.extra().core() == 2 ? ModItems.ETHER_CORE : ModItems.REINFORCED_CORE));
+		items.set(OUTPUT, ItemStack.EMPTY);
+		energy.amount = Math.min(CAPACITY, energy.amount + d.energy());
+		keep = d.extra();
+		hold = true;
+		setChanged();
+	}
+
 	private static MechaPartData part(ItemStack s) {
 		MechaPartData d = s.get(ModComponents.MECHA_PART);
 		return d == null || d.def() == null ? MechaData.NONE : d;
@@ -106,7 +135,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 	/** Mecha que está nos slots de entrada (pode estar incompleto). */
 	public MechaData assembled() {
 		return new MechaData(part(items.get(0)), part(items.get(1)), part(items.get(2)), part(items.get(3)),
-			part(items.get(4)), part(items.get(5)), 0);
+			part(items.get(4)), part(items.get(5)), 0, keep.withCore(core(items.get(CORE))));
 	}
 
 	public int progress() { return progress; }
@@ -117,7 +146,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return slot == OUTPUT ? stack.is(ModItems.MECHA) : accepts(slot, stack);
+		return slot == CORE ? core(stack) > 0 : slot == OUTPUT ? stack.is(ModItems.MECHA) : accepts(slot, stack);
 	}
 
 	// ===== Tick =====
@@ -130,16 +159,22 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 
 		if (!anyInput) {
 			be.progress = 0;
-			be.status = out.isEmpty() ? IDLE : be.chargeOutput() ? CHARGING : READY;
+			be.hold = false;
+			be.keep = MechaExtra.DEFAULT;
+			be.status = out.isEmpty() ? IDLE : be.repairOutput() ? REPAIRING : be.chargeOutput() ? CHARGING : READY;
 		} else if (!d.complete()) {
 			be.progress = 0; be.status = MISSING;
 		} else if (d.scale() > MechaAssemblerBlock.maxScale(be.size())) {
 			be.progress = 0; be.status = TOO_BIG;
+		} else if (d.extra().core() < MechaAssemblerBlock.coreFor(d.scale())) {
+			be.progress = 0; be.status = WEAK_CORE;
 		} else if (d.overweight()) {
 			be.progress = 0; be.status = OVERWEIGHT;
 		} else if (!out.isEmpty()) {
 			be.progress = 0;
 			be.status = be.chargeOutput() ? CHARGING : OUTPUT_FULL;
+		} else if (be.hold) {
+			be.progress = 0; be.status = HOLD;
 		} else {
 			int parts = MechaData.present(d.backpack()) ? 6 : 5;
 			be.total = parts * PART_TIME;
@@ -169,7 +204,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 
 		// Sincroniza com o cliente quando muda algo visível
 		int sig = be.status * 31 + (be.status == BUILDING ? 0 : be.progress);
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < 8; i++) {
 			ItemStack s = be.items.get(i);
 			sig = sig * 31 + (s.isEmpty() ? 0 : s.getItem().hashCode() ^ java.util.Objects.hashCode(s.get(ModComponents.MECHA_PART)));
 		}
@@ -182,12 +217,27 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 
 	private void finish(Level level, BlockPos pos, MechaData d) {
 		for (int i = 0; i < 6; i++) items.get(i).shrink(1);
+		items.get(CORE).shrink(1);
 		ItemStack mecha = new ItemStack(ModItems.MECHA);
 		mecha.set(ModComponents.MECHA_DATA, d.withEnergy(0));
 		items.set(OUTPUT, mecha);
 		progress = 0;
 		status = CHARGING;
 		level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.8f);
+	}
+
+	/** Conserta peças e vida do mecha da saída, 1% a cada 5 ticks. */
+	private boolean repairOutput() {
+		ItemStack out = items.get(OUTPUT);
+		if (!out.is(ModItems.MECHA)) return false;
+		MechaData d = MechaItem.data(out);
+		if (!d.worn() || energy.amount < 200) return false;
+		if (level.getGameTime() % 5 == 0) {
+			energy.amount -= 200;
+			out.set(ModComponents.MECHA_DATA, d.wearAll(-1).withExtra(d.extra().withHealth(Math.min(100, d.extra().health() + 1))));
+			setChanged();
+		}
+		return true;
 	}
 
 	/** Carrega o mecha da saída. Retorna true se ainda está carregando. */
@@ -239,6 +289,8 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 		super.saveAdditional(output);
 		output.putInt("Progress", progress);
 		output.putInt("Total", total);
+		output.putBoolean("Hold", hold);
+		output.store("Keep", MechaExtra.CODEC, keep);
 		output.putInt("Status", status);
 		output.putLong("BuildStart", buildStart);
 	}
@@ -248,6 +300,8 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 		super.loadAdditional(input);
 		progress = input.getIntOr("Progress", 0);
 		total = input.getIntOr("Total", 1);
+		hold = input.getBooleanOr("Hold", false);
+		keep = input.read("Keep", MechaExtra.CODEC).orElse(MechaExtra.DEFAULT);
 		status = input.getIntOr("Status", 0);
 		buildStart = input.getLongOr("BuildStart", 0L);
 	}

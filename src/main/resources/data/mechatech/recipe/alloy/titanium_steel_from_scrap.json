@@ -1,0 +1,16 @@
+{
+ "type": "mechatech:alloy_smelting",
+ "first": {
+  "ingredient": "mechatech:mecha_scrap",
+  "count": 2
+ },
+ "second": {
+  "ingredient": "minecraft:iron_ingot",
+  "count": 1
+ },
+ "result": {
+  "id": "mechatech:titanium_steel_ingot",
+  "count": 1
+ },
+ "time": 160
+}

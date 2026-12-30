@@ -18,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 public final class MechaHud {
 	private static final int CYAN = 0xFF7DF9E8, CYAN_D = 0xFF1FB3A6, DARK = 0xB00A1418, EDGE = 0xFF2A4A50,
 		WHITE = 0xFFE8EEF5, GRAY = 0xFF8FA3B8, RED = 0xFFFF5A5A, ORANGE = 0xFFFFB050, GREEN = 0xFF70F090;
+	/** Bonequinho do painel: x, y, largura, altura de cada peça. */
+	private static final int[][] BODY = {{9, 0, 6, 5}, {7, 6, 10, 9}, {2, 6, 4, 10}, {18, 6, 4, 10}, {8, 16, 8, 10}, {5, 2, 3, 3}};
 	private static double lastX, lastZ;
 	private static float speed;
 
@@ -71,28 +73,39 @@ public final class MechaHud {
 		// ===== Painel direito: habilidades =====
 		panel(g, rx, ry, pw, ph);
 		g.text(font, Component.translatable("hud.mechatech.systems"), rx + 6, ry + 4, CYAN, true);
-		String act = MechaAbilities.activeName(d);
 		int y = ry + 15;
-		if (!act.isEmpty()) {
+		for (int slot = 0; slot < 2; slot++) {
+			String act = MechaAbilities.active(d, slot);
+			if (act.isEmpty()) break;
 			icon(g, act, d, rx + 6, y);
-			float cd = (float) m.cooldown() / m.cooldownMax();
-			g.text(font, Component.translatable("part.mechatech." + act), rx + 26, y, WHITE, false);
+			float cd = (float) m.cooldown(slot) / m.cooldownMax(slot);
+			g.text(font, Component.translatable("hud.mechatech.key." + slot).append(" ").append(Component.translatable("part.mechatech." + act)), rx + 26, y, WHITE, false);
 			int bw = pw - 32;
 			g.fill(rx + 26, y + 10, rx + 26 + bw, y + 13, 0xFF1A2A30);
 			g.fill(rx + 26, y + 10, rx + 26 + Math.round(bw * (1 - cd)), y + 13, cd > 0 ? ORANGE : GREEN);
-			if (m.shield() > 0) g.text(font, Component.translatable("hud.mechatech.shield_on"), rx + pw - 40, y, GREEN, false);
-			y += 18;
-			g.text(font, Component.translatable("hud.mechatech.use_key"), rx + 6, y, GRAY, false);
-			y += 10;
+			y += 16;
 		}
+		if (m.shield() > 0) g.text(font, Component.translatable("hud.mechatech.shield_on"), rx + pw - 6 - font.width(Component.translatable("hud.mechatech.shield_on")), ry + 4, GREEN, false);
 		StringBuilder passives = new StringBuilder();
 		if (d.has("drill_arm")) passives.append("BROCA 3x3  ");
 		if (d.has("saw_arm")) passives.append("SERRA  ");
 		if (d.has("sensor_head")) passives.append("VISÃO  ");
 		if (d.has("thermal_head")) passives.append("TÉRMICA  ");
 		if (d.has("radar_head")) passives.append("RADAR  ");
-		if (d.has("jet_backpack")) passives.append("JATO  ");
+		if (d.has("colossus_head")) passives.append("ÔMEGA  ");
+		if (d.flies()) passives.append("JATO  ");
 		if (passives.length() > 0 && y < ry + ph - 8) g.text(font, passives.toString().trim(), rx + 6, y, CYAN_D, false);
+
+		// ===== Estado de cada peça (verde → vermelho; piscando = quebrada) =====
+		for (int i = 0; i < 6; i++) {
+			MechaPartData p = d.parts().get(i);
+			if (!MechaData.present(p)) continue;
+			int[] b = BODY[i];
+			int bx = lx + pw - 26, by = ly - 30;
+			if (top) by = ly + ph + 4;
+			int col = p.broken() ? ((int) (age / 5) % 2 == 0 ? RED : 0xFF401818) : p.wear() < 34 ? GREEN : p.wear() < 67 ? ORANGE : RED;
+			g.fill(bx + b[0], by + b[1], bx + b[0] + b[2], by + b[1] + b[3], col);
+		}
 
 		// ===== Alertas =====
 		if (m.energy() <= 0) {
@@ -106,7 +119,7 @@ public final class MechaHud {
 	private static void icon(GuiGraphicsExtractor g, String variant, MechaData d, int x, int y) {
 		for (MechaPartData p : d.parts()) {
 			if (p.variant().equals(variant)) {
-				ItemStack s = PartForgeBlockEntity.createPart(p.def(), p.scale());
+				ItemStack s = PartForgeBlockEntity.createPart(p.def(), p, d.extra());
 				g.fakeItem(s, x, y - 2);
 				return;
 			}

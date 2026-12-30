@@ -48,7 +48,12 @@ public abstract class MechaAssemblerBlock extends BaseEntityBlock {
 
 	/** Escala máxima das peças que cabe nessa montadora. */
 	public static int maxScale(int size) {
-		return size <= 3 ? 90 : size == 4 ? 110 : 130;
+		return size <= 3 ? 110 : size == 4 ? 170 : 260;
+	}
+
+	/** Núcleo mínimo pra ligar um mecha desse tamanho (0 básico, 1 reforçado, 2 éter). */
+	public static int coreFor(int scale) {
+		return scale <= 110 ? 0 : scale <= 170 ? 1 : 2;
 	}
 
 	@Override

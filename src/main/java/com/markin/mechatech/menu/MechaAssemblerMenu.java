@@ -16,22 +16,22 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Menu da Montadora. Slots 0..5 peças, 6 mecha, 7..42 inventário. */
+/** Menu da Montadora. Slots 0..5 peças, 6 mecha, 7..42 inventário, 43 núcleo. */
 public class MechaAssemblerMenu extends AbstractContainerMenu {
 	/** Posição dos slots de peça (cabeça, torso, braço E, braço D, pernas, mochila). */
 	public static final int[][] POS = {{43, 20}, {43, 42}, {21, 42}, {65, 42}, {43, 64}, {65, 20}};
-	public static final int OUT_X = 125, OUT_Y = 42;
+	public static final int OUT_X = 125, OUT_Y = 42, CORE_X = 21, CORE_Y = 20, CORE_SLOT = 43;
 
 	private final Container container;
 	private final ContainerData data;
 
 	public MechaAssemblerMenu(int id, Inventory inventory) {
-		this(id, inventory, new SimpleContainer(7), new SimpleContainerData(6));
+		this(id, inventory, new SimpleContainer(8), new SimpleContainerData(6));
 	}
 
 	public MechaAssemblerMenu(int id, Inventory inventory, Container container, ContainerData data) {
 		super(ModMenus.MECHA_ASSEMBLER, id);
-		checkContainerSize(container, 7);
+		checkContainerSize(container, 8);
 		checkContainerDataCount(data, 6);
 		this.container = container;
 		this.data = data;
@@ -56,6 +56,17 @@ public class MechaAssemblerMenu extends AbstractContainerMenu {
 			}
 		});
 		this.addStandardInventorySlots(inventory, 8, 140);
+		this.addSlot(new Slot(container, MechaAssemblerBlockEntity.CORE, CORE_X, CORE_Y) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return MechaAssemblerBlockEntity.core(stack) > 0;
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+		});
 		this.addDataSlots(data);
 	}
 
@@ -72,7 +83,15 @@ public class MechaAssemblerMenu extends AbstractContainerMenu {
 			MechaPartData d = this.slots.get(i).getItem().get(ModComponents.MECHA_PART);
 			p[i] = d == null || d.def() == null ? MechaData.NONE : d;
 		}
-		return new MechaData(p[0], p[1], p[2], p[3], p[4], p[5], 0);
+		return new MechaData(p[0], p[1], p[2], p[3], p[4], p[5], 0,
+			com.markin.mechatech.mecha.MechaExtra.DEFAULT.withCore(MechaAssemblerBlockEntity.core(this.slots.get(CORE_SLOT).getItem())));
+	}
+
+	@Override
+	public boolean clickMenuButton(Player player, int id) {
+		if (id != 0 || !(container instanceof MechaAssemblerBlockEntity be)) return false;
+		be.button();
+		return true;
 	}
 
 	@Override
@@ -86,10 +105,10 @@ public class MechaAssemblerMenu extends AbstractContainerMenu {
 		if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
 		ItemStack stack = slot.getItem();
 		ItemStack copy = stack.copy();
-		if (index < 7) {
+		if (index < 7 || index == CORE_SLOT) {
 			if (!this.moveItemStackTo(stack, 7, 43, true)) return ItemStack.EMPTY;
 		} else {
-			boolean moved = false;
+			boolean moved = this.slots.get(CORE_SLOT).mayPlace(stack) && this.moveItemStackTo(stack, CORE_SLOT, CORE_SLOT + 1, false);
 			for (int i = 0; i < 7 && !moved; i++) {
 				Slot s = this.slots.get(i);
 				if (!s.hasItem() && s.mayPlace(stack)) moved = this.moveItemStackTo(stack, i, i + 1, false);

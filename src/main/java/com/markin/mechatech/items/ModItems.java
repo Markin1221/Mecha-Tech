@@ -55,6 +55,14 @@ public class ModItems {
 
 	public static final Item SERVO_MOTOR = register("servo_motor", Item::new, new Item.Properties());
 
+	public static final Item ARMORED_PLATE = register("armored_plate", Item::new, new Item.Properties());
+	public static final Item MECHA_SCRAP = register("mecha_scrap", Item::new, new Item.Properties());
+
+	// ===== Energia portátil e núcleos do mecha (encaixe da Montadora) =====
+	public static final Item ENERGY_CELL = register("energy_cell", EnergyCellItem::new, new Item.Properties());
+	public static final Item REINFORCED_CORE = register("reinforced_core", Item::new, new Item.Properties().stacksTo(16).fireResistant());
+	public static final Item ETHER_CORE = register("ether_core", Item::new, new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+
 	// ===== Exo-armadura (Tier 1) =====
 	public static final Item EXO_FRAME = register("exo_frame", Item::new, new Item.Properties().stacksTo(1));
 
@@ -88,6 +96,11 @@ public class ModItems {
 	public static final Item MODULE_JUMP_BOOST = module(ExoModule.JUMP_BOOST);
 	public static final Item MODULE_FALL_DAMPING = module(ExoModule.FALL_DAMPING);
 
+	public static final Item MODULE_ENERGY_HUD = module(ExoModule.ENERGY_HUD);
+	public static final Item MODULE_ENERGY_SHIELD = module(ExoModule.ENERGY_SHIELD);
+	public static final Item MODULE_DOUBLE_JUMP = module(ExoModule.DOUBLE_JUMP);
+	public static final Item MODULE_MINI_JET = module(ExoModule.MINI_JET);
+
 	private static Item module(ExoModule m) {
 		return register("module_" + m.id, p -> new ExoModuleItem(m, p), new Item.Properties());
 	}
@@ -111,12 +124,17 @@ public class ModItems {
 	public static final Item WRENCH = register("wrench", WrenchItem::new,
 		new Item.Properties().durability(512).repairable(ModToolMaterials.TITANIUM_TOOL_MATERIALS));
 
+	public static final Item DISMANTLE_KEY = register("dismantle_key", Item::new,
+		new Item.Properties().durability(128).repairable(ModToolMaterials.TITANIUM_TOOL_MATERIALS));
+	public static final Item LOCK_MODULE = register("lock_module", Item::new, new Item.Properties());
+
 	public static final Item MINER_ARM = register(
 		"miner_arm",
 		MinerArmItem::new,
 		new Item.Properties()
 			.pickaxe(ToolMaterial.DIAMOND, 1.0F, -2.8F)
 			.stacksTo(1)
+			.repairable(SERVO_MOTOR)
 	);
 
 	public static <T extends Item> T register(String name, Function<Item.Properties, T> itemFactory, Item.Properties settings) {

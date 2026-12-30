@@ -29,6 +29,23 @@ public class MechaAssemblerScreen extends AbstractContainerScreen<MechaAssembler
 		this.inventoryLabelY = 10000;
 	}
 
+	private net.minecraft.client.gui.components.Button action;
+
+	@Override
+	protected void init() {
+		super.init();
+		action = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.empty(),
+			b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)).bounds(leftPos + 97, topPos + 71, 58, 14).build());
+	}
+
+	@Override
+	protected void containerTick() {
+		super.containerTick();
+		boolean hold = menu.status() == MechaAssemblerBlockEntity.HOLD;
+		action.visible = hold || menu.slots.get(MechaAssemblerBlockEntity.OUTPUT).hasItem();
+		action.setMessage(Component.translatable(hold ? "gui.mechatech.assemble" : "gui.mechatech.dismantle"));
+	}
+
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(g, mouseX, mouseY, partialTick);
@@ -55,23 +72,30 @@ public class MechaAssemblerScreen extends AbstractContainerScreen<MechaAssembler
 			g.text(font, Component.translatable("stat.mechatech.speed", d.speed()), 92, y, GREEN, false);
 			y += 10;
 			boolean big = d.scale() > MechaAssemblerBlock.maxScale(size);
-			g.text(font, Component.translatable("stat.mechatech.height", String.format("%.1f", d.height()), d.scale()), x, y, big ? RED : WHITE, false);
-			g.text(font, Component.translatable("stat.mechatech.max_scale", MechaAssemblerBlock.maxScale(size)), 92, y, GRAY, false);
+			g.text(font, Component.translatable("stat.mechatech.height", String.format("%.1f", d.height())), x, y, big ? RED : WHITE, false);
+			g.text(font, Component.translatable("stat.mechatech.max_scale", d.scale(), MechaAssemblerBlock.maxScale(size)), 92, y, big ? RED : GRAY, false);
 		} else {
 			g.text(font, Component.translatable("gui.mechatech.asm_hint"), x, y, GRAY, false);
 		}
 		int st = menu.status();
 		int color = switch (st) {
-			case MechaAssemblerBlockEntity.BUILDING, MechaAssemblerBlockEntity.CHARGING -> CYAN;
+			case MechaAssemblerBlockEntity.BUILDING, MechaAssemblerBlockEntity.CHARGING, MechaAssemblerBlockEntity.REPAIRING -> CYAN;
 			case MechaAssemblerBlockEntity.READY -> GREEN;
 			case MechaAssemblerBlockEntity.IDLE, MechaAssemblerBlockEntity.MISSING -> GRAY;
-			case MechaAssemblerBlockEntity.OUTPUT_FULL, MechaAssemblerBlockEntity.NO_POWER -> ORANGE;
+			case MechaAssemblerBlockEntity.OUTPUT_FULL, MechaAssemblerBlockEntity.NO_POWER, MechaAssemblerBlockEntity.HOLD -> ORANGE;
 			default -> RED;
 		};
 		Component msg = st == MechaAssemblerBlockEntity.BUILDING
 			? Component.translatable("gui.mechatech.asm_status.6", Math.round(menu.progress() * 100))
 			: Component.translatable("gui.mechatech.asm_status." + st);
-		g.text(font, Component.literal("▶ ").append(msg), x, 121, color, false);
+		// Texto comprido encolhe pra caber na tela
+		Component line = Component.literal("▶ ").append(msg);
+		float k = Math.min(1f, 156f / font.width(line));
+		g.pose().pushMatrix();
+		g.pose().translate(x, 121);
+		g.pose().scale(k, k);
+		g.text(font, line, 0, 0, color, false);
+		g.pose().popMatrix();
 	}
 
 	@Override
@@ -82,6 +106,11 @@ public class MechaAssemblerScreen extends AbstractContainerScreen<MechaAssembler
 			g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.mechatech.energy"),
 				Component.literal(menu.energy() + " / " + menu.capacity() + " EM").withColor(0x7DF9E8)), mouseX, mouseY);
 			return;
+		}
+		if (x >= MechaAssemblerMenu.CORE_X && x < MechaAssemblerMenu.CORE_X + 16 && y >= MechaAssemblerMenu.CORE_Y && y < MechaAssemblerMenu.CORE_Y + 16
+			&& !menu.slots.get(MechaAssemblerMenu.CORE_SLOT).hasItem()) {
+			g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.mechatech.slot.core"),
+				Component.translatable("gui.mechatech.slot.core_hint").withColor(0x8FA3B8)), mouseX, mouseY);
 		}
 		for (int i = 0; i < 6; i++) {
 			int sx = MechaAssemblerMenu.POS[i][0], sy = MechaAssemblerMenu.POS[i][1];

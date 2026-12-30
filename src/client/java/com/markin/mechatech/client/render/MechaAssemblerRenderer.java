@@ -4,6 +4,7 @@ import com.markin.mechatech.block.MechaAssemblerBlock;
 import com.markin.mechatech.block.entity.MechaAssemblerBlockEntity;
 import com.markin.mechatech.items.MechaItem;
 import com.markin.mechatech.mecha.MechaData;
+import com.markin.mechatech.mecha.MechaLayout;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -26,10 +27,10 @@ public class MechaAssemblerRenderer implements BlockEntityRenderer<MechaAssemble
 	}
 
 	public static class State extends BlockEntityRenderState {
-		final MechaPose.Parts parts = new MechaPose.Parts();
+		MechaPose.Parts parts = new MechaPose.Parts();
 		boolean visible;
 		int shown, size;
-		float installing, time;
+		float installing, time, fit = 1f, back;
 		Direction facing = Direction.NORTH;
 	}
 
@@ -63,7 +64,16 @@ public class MechaAssemblerRenderer implements BlockEntityRenderer<MechaAssemble
 		} else {
 			d = MechaData.EMPTY;
 		}
-		if (s.visible) MechaPose.update(items, s.parts, d, be.getLevel());
+		// Titã, fera e aranha não cabem: aparecem em miniatura
+		MechaLayout l = new MechaLayout(d);
+		float px = l.legs / 16f, length = switch (l.frame) {
+			case BEAST -> 48 * px;
+			case SPIDER -> 42 * px;
+			default -> 0;
+		};
+		s.fit = Math.min(1f, (s.size - 0.9f) / Math.max(l.height, length));
+		s.back = l.frame == MechaLayout.Frame.BEAST ? 8 * px : 0;
+		if (s.visible) s.parts = MechaPose.parts(items, d, be.getLevel());
 	}
 
 	/** A montagem conta só peças presentes (mochila é opcional e é a última). */
@@ -79,9 +89,11 @@ public class MechaAssemblerRenderer implements BlockEntityRenderer<MechaAssemble
 		pose.pushPose();
 		pose.translate(0.5 + h * (r.getStepX() + b.getStepX()), 0.25, 0.5 + h * (r.getStepZ() + b.getStepZ()));
 		pose.mulPose(Axis.YP.rotationDegrees(180f - s.facing.toYRot()));
+		pose.scale(s.fit, s.fit, s.fit);
+		pose.translate(0, 0, s.back); // fera: centraliza o corpo comprido
 		MechaPose.Anim a = new MechaPose.Anim();
 		a.age = s.time;
-		MechaPose.submit(s.parts, pose, collector, 0xF000F0, a, s.shown, s.installing, s.size * 0.55f);
+		MechaPose.submit(s.parts, pose, collector, 0xF000F0, a, s.shown, s.installing, s.size * 0.55f / s.fit);
 		pose.popPose();
 	}
 

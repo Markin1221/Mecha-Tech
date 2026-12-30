@@ -8,21 +8,96 @@
     "when": "jet_backpack",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/jet_backpack"
+     "model": "mechatech:item/part/jet_backpack",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
     "when": "storage_backpack",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/storage_backpack"
+     "model": "mechatech:item/part/storage_backpack",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    },
    {
     "when": "battery_backpack",
     "model": {
      "type": "minecraft:model",
-     "model": "mechatech:item/part/battery_backpack"
+     "model": "mechatech:item/part/battery_backpack",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "ether_backpack",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/ether_backpack",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
     }
    }
   ],

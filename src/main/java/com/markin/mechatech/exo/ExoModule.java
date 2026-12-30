@@ -14,7 +14,11 @@ public enum ExoModule {
 	SPEED("speed", ArmorType.LEGGINGS, 2),                    // só correndo
 	STEP_ASSIST("step_assist", ArmorType.LEGGINGS, 1),
 	JUMP_BOOST("jump_boost", ArmorType.BOOTS, 1),
-	FALL_DAMPING("fall_damping", ArmorType.BOOTS, 1);         // só no ar
+	FALL_DAMPING("fall_damping", ArmorType.BOOTS, 1),         // só no ar
+	ENERGY_HUD("energy_hud", ArmorType.HELMET, 0),
+	ENERGY_SHIELD("energy_shield", ArmorType.CHESTPLATE, 2),  // repõe corações extras
+	DOUBLE_JUMP("double_jump", ArmorType.BOOTS, 0),           // gasta por pulo
+	MINI_JET("mini_jet", ArmorType.BOOTS, 0);                 // gasta voando
 
 	public final String id;
 	public final ArmorType piece;

@@ -38,6 +38,8 @@ public class MechaPartItem extends Item {
 			return;
 		}
 		tooltip.accept(Component.translatable("tooltip.mechatech.part_scale", d.scale()).withStyle(ChatFormatting.DARK_AQUA));
+		if (d.wear() > 0) tooltip.accept(d.broken() ? Component.translatable("part.mechatech.broken").withStyle(ChatFormatting.RED)
+			: Component.translatable("tooltip.mechatech.part_wear", d.wear()).withStyle(ChatFormatting.YELLOW));
 		line(tooltip, "weight", d.weight(), ChatFormatting.GRAY);
 		if (d.armor() > 0) line(tooltip, "armor", d.armor(), ChatFormatting.BLUE);
 		if (d.power() > 0) line(tooltip, "power", d.power(), ChatFormatting.RED);

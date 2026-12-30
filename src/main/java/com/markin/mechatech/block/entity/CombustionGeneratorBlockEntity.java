@@ -58,8 +58,20 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity implement
 		}
 	};
 
+	private final int generation, output;
+
 	public CombustionGeneratorBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.COMBUSTION_GENERATOR, pos, state, 1, CAPACITY, 0, OUTPUT * 6);
+		this(ModBlockEntities.COMBUSTION_GENERATOR, pos, state, GENERATION, OUTPUT);
+	}
+
+	protected CombustionGeneratorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state, int generation, int output) {
+		super(type, pos, state, 1, CAPACITY, 0, output * 6L);
+		this.generation = generation;
+		this.output = output;
+	}
+
+	protected int burnDuration(Level level, ItemStack fuel) {
+		return level.fuelValues().burnDuration(fuel);
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, CombustionGeneratorBlockEntity be) {
@@ -68,14 +80,14 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity implement
 
 		if (be.burnTime > 0) {
 			be.burnTime--;
-			EnergyHelper.produce(be.energy, GENERATION);
+			EnergyHelper.produce(be.energy, be.generation);
 			changed = true;
 		}
 
 		// Acende combustível novo se tiver espaço pra energia
 		if (be.burnTime <= 0 && be.energy.amount < CAPACITY) {
 			ItemStack fuel = be.items.get(0);
-			int duration = level.fuelValues().burnDuration(fuel);
+			int duration = be.burnDuration(level, fuel);
 			if (duration > 0) {
 				be.burnTime = duration;
 				be.burnTimeTotal = duration;
@@ -89,7 +101,7 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity implement
 		}
 
 		if (be.energy.amount > 0 && level instanceof ServerLevel sl) {
-			EnergyHelper.pushToNeighbors(sl, pos, be.neighbors, be.energy, OUTPUT);
+			EnergyHelper.pushToNeighbors(sl, pos, be.neighbors, be.energy, be.output);
 		}
 
 		boolean burning = be.burnTime > 0;
@@ -101,7 +113,7 @@ public class CombustionGeneratorBlockEntity extends MachineBlockEntity implement
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return this.level != null && this.level.fuelValues().isFuel(stack);
+		return this.level != null && burnDuration(this.level, stack) > 0;
 	}
 
 	@Override

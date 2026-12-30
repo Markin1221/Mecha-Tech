@@ -71,6 +71,14 @@ public class ModBlocks {
 		BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F)
 			.lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0));
 
+	public static final Block ETHER_GENERATOR = register("ether_generator", EtherGeneratorBlock::new,
+		BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F)
+			.lightLevel(state -> state.getValue(MachineBlock.LIT) ? 15 : 4));
+
+	public static final Block RECHARGE_STATION = register("recharge_station", RechargeStationBlock::new,
+		BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F).noOcclusion()
+			.lightLevel(state -> state.getValue(MachineBlock.LIT) ? 12 : 5));
+
 	public static final Block ALLOY_SMELTER = register("alloy_smelter", AlloySmelterBlock::new,
 		BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F)
 			.lightLevel(state -> state.getValue(MachineBlock.LIT) ? 11 : 0));

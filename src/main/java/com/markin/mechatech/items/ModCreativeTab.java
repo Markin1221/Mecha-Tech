@@ -24,12 +24,19 @@ public class ModCreativeTab {
 				// Ferramentas
 				output.accept(ModBlocks.MECHANICAL_WORKBENCH);
 				output.accept(ModBlocks.COMBUSTION_GENERATOR);
+				output.accept(ModBlocks.ETHER_GENERATOR);
+				output.accept(ModBlocks.RECHARGE_STATION);
 				output.accept(ModBlocks.ALLOY_SMELTER);
 				output.accept(ModBlocks.ENERGY_CABLE);
 				output.accept(ModItems.MINER_ARM);
 				output.accept(ModItems.DRILL);
 				output.accept(ModItems.CHAINSAW);
 				output.accept(ModItems.WRENCH);
+				output.accept(ModItems.DISMANTLE_KEY);
+				output.accept(ModItems.LOCK_MODULE);
+				output.accept(ModItems.ENERGY_CELL);
+				output.accept(ModItems.REINFORCED_CORE);
+				output.accept(ModItems.ETHER_CORE);
 
 				// Exo-armadura
 				output.accept(ModBlocks.CALIBRATION_CABIN);
@@ -46,6 +53,10 @@ public class ModCreativeTab {
 				output.accept(ModItems.MODULE_STEP_ASSIST);
 				output.accept(ModItems.MODULE_JUMP_BOOST);
 				output.accept(ModItems.MODULE_FALL_DAMPING);
+				output.accept(ModItems.MODULE_ENERGY_HUD);
+				output.accept(ModItems.MODULE_ENERGY_SHIELD);
+				output.accept(ModItems.MODULE_DOUBLE_JUMP);
+				output.accept(ModItems.MODULE_MINI_JET);
 
 				// Forja de Peças
 				output.accept(ModBlocks.PART_FORGE);
@@ -53,7 +64,7 @@ public class ModCreativeTab {
 				output.accept(ModBlocks.MECHA_ASSEMBLER_4);
 				output.accept(ModBlocks.MECHA_ASSEMBLER_5);
 				for (com.markin.mechatech.mecha.PartType t : com.markin.mechatech.mecha.PartType.values()) {
-					for (com.markin.mechatech.mecha.PartVariant v : com.markin.mechatech.mecha.MechaParts.of(t)) {
+					for (com.markin.mechatech.mecha.PartVariant v : com.markin.mechatech.mecha.MechaParts.all(t)) {
 						output.accept(com.markin.mechatech.block.entity.PartForgeBlockEntity.createPart(v, 100));
 					}
 				}
@@ -62,6 +73,8 @@ public class ModCreativeTab {
 				output.accept(ModItems.TITANIUM_STEEL_INGOT);
 				output.accept(ModItems.CONDUCTIVE_COPPER_INGOT);
 				output.accept(ModItems.TITANIUM_PLATE);
+				output.accept(ModItems.ARMORED_PLATE);
+				output.accept(ModItems.MECHA_SCRAP);
 				output.accept(ModItems.NEODYMIUM_MAGNET);
 				output.accept(ModItems.COATED_COPPER_WIRE);
 				output.accept(ModItems.BASIC_CIRCUIT);

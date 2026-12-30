@@ -36,9 +36,19 @@ public class ModBlockEntities {
 		FabricBlockEntityTypeBuilder.create(MechaAssemblerBlockEntity::new,
 			ModBlocks.MECHA_ASSEMBLER_3, ModBlocks.MECHA_ASSEMBLER_4, ModBlocks.MECHA_ASSEMBLER_5).build());
 
+	public static final BlockEntityType<EtherGeneratorBlockEntity> ETHER_GENERATOR = Registry.register(
+		BuiltInRegistries.BLOCK_ENTITY_TYPE, MechaTech.id("ether_generator"),
+		FabricBlockEntityTypeBuilder.create(EtherGeneratorBlockEntity::new, ModBlocks.ETHER_GENERATOR).build());
+
+	public static final BlockEntityType<RechargeStationBlockEntity> RECHARGE_STATION = Registry.register(
+		BuiltInRegistries.BLOCK_ENTITY_TYPE, MechaTech.id("recharge_station"),
+		FabricBlockEntityTypeBuilder.create(RechargeStationBlockEntity::new, ModBlocks.RECHARGE_STATION).build());
+
 	public static void initialize() {
 		// Expõe a energia das máquinas pra outros mods (Team Reborn Energy)
 		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, COMBUSTION_GENERATOR);
+		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, ETHER_GENERATOR);
+		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, RECHARGE_STATION);
 		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, ALLOY_SMELTER);
 		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, ENERGY_CABLE);
 		EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, CALIBRATION_CABIN);

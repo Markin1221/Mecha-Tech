@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "PCP",
+  "WFW",
+  "S S"
+ ],
+ "key": {
+  "C": "mechatech:basic_circuit",
+  "F": "minecraft:feather",
+  "P": "mechatech:titanium_plate",
+  "S": "mechatech:servo_motor",
+  "W": "mechatech:coated_copper_wire"
+ },
+ "result": {
+  "id": "mechatech:module_double_jump",
+  "count": 1
+ }
+}

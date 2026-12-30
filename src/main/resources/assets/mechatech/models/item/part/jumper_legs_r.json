@@ -28,7 +28,8 @@
       3,
       12.5,
       8
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#plate",
@@ -37,7 +38,8 @@
       3,
       12.5,
       8
-     ]
+     ],
+     "tintindex": 0
     },
     "east": {
      "texture": "#plate",
@@ -46,7 +48,8 @@
       3,
       9.5,
       8
-     ]
+     ],
+     "tintindex": 0
     },
     "west": {
      "texture": "#plate",
@@ -55,7 +58,8 @@
       3,
       9.5,
       8
-     ]
+     ],
+     "tintindex": 0
     },
     "up": {
      "texture": "#plate",
@@ -64,7 +68,8 @@
       6,
       12.5,
       9.5
-     ]
+     ],
+     "tintindex": 0
     },
     "down": {
      "texture": "#plate",
@@ -73,7 +78,8 @@
       6,
       12.5,
       9.5
-     ]
+     ],
+     "tintindex": 0
     }
    },
    "rotation": {
@@ -106,7 +112,8 @@
       7.2,
       12.7,
       9.0
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -115,7 +122,8 @@
       7.2,
       12.7,
       9.0
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -124,7 +132,8 @@
       7.2,
       7.0,
       9.0
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -133,7 +142,8 @@
       7.2,
       7.0,
       9.0
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -142,7 +152,8 @@
       4.5,
       12.7,
       7.0
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -151,7 +162,8 @@
       4.5,
       12.7,
       7.0
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },
@@ -252,7 +264,8 @@
       9.5,
       11.8,
       12.5
-     ]
+     ],
+     "tintindex": 2
     },
     "south": {
      "texture": "#glow",
@@ -261,7 +274,8 @@
       9.5,
       11.8,
       12.5
-     ]
+     ],
+     "tintindex": 2
     },
     "east": {
      "texture": "#glow",
@@ -270,7 +284,8 @@
       9.5,
       10.4,
       12.5
-     ]
+     ],
+     "tintindex": 2
     },
     "west": {
      "texture": "#glow",
@@ -279,7 +294,8 @@
       9.5,
       10.4,
       12.5
-     ]
+     ],
+     "tintindex": 2
     },
     "up": {
      "texture": "#glow",
@@ -288,7 +304,8 @@
       9.6,
       11.8,
       10.4
-     ]
+     ],
+     "tintindex": 2
     },
     "down": {
      "texture": "#glow",
@@ -297,7 +314,8 @@
       9.6,
       11.8,
       10.4
-     ]
+     ],
+     "tintindex": 2
     }
    },
    "rotation": {
@@ -535,7 +553,8 @@
       14.8,
       10.4,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -544,7 +563,8 @@
       14.8,
       10.4,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -553,7 +573,8 @@
       14.8,
       4.5,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -562,7 +583,8 @@
       14.8,
       4.5,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -571,7 +593,8 @@
       2.5,
       10.4,
       4.5
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -580,7 +603,8 @@
       2.5,
       10.4,
       4.5
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },
@@ -603,7 +627,8 @@
       14.8,
       12.8,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "south": {
      "texture": "#accent",
@@ -612,7 +637,8 @@
       14.8,
       12.8,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "east": {
      "texture": "#accent",
@@ -621,7 +647,8 @@
       14.8,
       4.5,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "west": {
      "texture": "#accent",
@@ -630,7 +657,8 @@
       14.8,
       4.5,
       16.0
-     ]
+     ],
+     "tintindex": 1
     },
     "up": {
      "texture": "#accent",
@@ -639,7 +667,8 @@
       2.5,
       12.8,
       4.5
-     ]
+     ],
+     "tintindex": 1
     },
     "down": {
      "texture": "#accent",
@@ -648,7 +677,8 @@
       2.5,
       12.8,
       4.5
-     ]
+     ],
+     "tintindex": 1
     }
    }
   },

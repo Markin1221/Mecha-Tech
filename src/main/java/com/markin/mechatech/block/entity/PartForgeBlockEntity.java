@@ -190,6 +190,11 @@ public class PartForgeBlockEntity extends MachineBlockEntity implements MenuProv
 	}
 
 	public static ItemStack createPart(PartVariant v, int scale) {
+		return createPart(v, new MechaPartData(v.id(), scale), com.markin.mechatech.mecha.MechaExtra.DEFAULT);
+	}
+
+	/** Peça com desgaste e com as cores do mecha. */
+	public static ItemStack createPart(PartVariant v, MechaPartData data, com.markin.mechatech.mecha.MechaExtra look) {
 		Item item = switch (v.type()) {
 			case HEAD -> ModItems.MECHA_HEAD;
 			case TORSO -> ModItems.MECHA_TORSO;
@@ -198,11 +203,18 @@ public class PartForgeBlockEntity extends MachineBlockEntity implements MenuProv
 			case BACKPACK -> ModItems.MECHA_BACKPACK;
 		};
 		ItemStack stack = new ItemStack(item);
-		stack.set(ModComponents.MECHA_PART, new MechaPartData(v.id(), scale));
+		stack.set(ModComponents.MECHA_PART, data);
 		// Escolhe o modelo 3D certo da variante
 		stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
-			new net.minecraft.world.item.component.CustomModelData(List.of(), List.of(), List.of(v.id()), List.of()));
+			new net.minecraft.world.item.component.CustomModelData(List.of(), List.of(), List.of(v.id()), look.primary() + look.accent() + look.light() == -3 ? List.of()
+				: List.of(tint(look.primary(), DEF_PLATE), tint(look.accent(), DEF_ACCENT), tint(look.light(), DEF_LIGHT))));
 		return stack;
+	}
+
+	public static final int DEF_PLATE = 0xFFFFFF, DEF_ACCENT = 0xFF9A2E, DEF_LIGHT = 0x6FF0E0;
+
+	private static int tint(int rgb, int def) {
+		return 0xFF000000 | (rgb < 0 ? def : rgb);
 	}
 
 	/** Quantos itens do custo existem nos slots de material. */
@@ -216,13 +228,13 @@ public class PartForgeBlockEntity extends MachineBlockEntity implements MenuProv
 	}
 
 	private boolean hasMaterials(PartVariant v) {
-		for (PartVariant.Cost c : v.cost()) if (countOf(c) < c.count()) return false;
+		for (PartVariant.Cost c : v.cost()) if (countOf(c) < c.count() * PartVariant.costFactor(scale)) return false;
 		return true;
 	}
 
 	private void consumeMaterials(PartVariant v) {
 		for (PartVariant.Cost c : v.cost()) {
-			int left = c.count();
+			int left = c.count() * PartVariant.costFactor(scale);
 			for (int i = 0; i < OUTPUT_SLOT && left > 0; i++) {
 				ItemStack s = items.get(i);
 				if (!s.isEmpty() && c.ingredient().test(s)) {

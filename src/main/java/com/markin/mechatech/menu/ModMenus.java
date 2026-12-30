@@ -33,6 +33,9 @@ public class ModMenus {
 		BuiltInRegistries.MENU, MechaTech.id("mecha_assembler"),
 		new MenuType<>(MechaAssemblerMenu::new, FeatureFlags.VANILLA_SET));
 
+	public static final MenuType<DismantleMenu> DISMANTLE = Registry.register(
+		BuiltInRegistries.MENU, MechaTech.id("dismantle"), new MenuType<>(DismantleMenu::new, FeatureFlags.VANILLA_SET));
+
 	public static void initialize() {
 		// Carrega a classe e registra tudo.
 	}

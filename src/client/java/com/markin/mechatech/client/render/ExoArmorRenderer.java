@@ -41,15 +41,18 @@ public class ExoArmorRenderer implements ArmorRenderer {
 		ExoArmorModel model = models.get(slot);
 		if (model == null) return;
 		int color = 0xFF000000 | (DyedItemColor.getOrDefault(stack, DEFAULT_COLOR) & 0xFFFFFF);
+		boolean powered = ExoArmorItem.getEnergy(stack) > 0;
 
+		layer(BASE, color, light, model, pose, collector, state, contextModel);
+		layer(DETAIL, 0xFFFFFFFF, light, model, pose, collector, state, contextModel);
+		// Sem energia as luzes ficam apagadas (escuras), mas continuam no modelo
+		layer(GLOW, powered ? 0xFFFFFFFF : 0xFF26343A, powered ? FULL_BRIGHT : light, model, pose, collector, state, contextModel);
+	}
+
+	private static void layer(Identifier texture, int tint, int light, ExoArmorModel model, PoseStack pose, SubmitNodeCollector collector,
+							  HumanoidRenderState state, HumanoidModel<HumanoidRenderState> contextModel) {
+		// A versão curta desse método recebe a cor do CONTORNO, não a da tinta: aqui tem que ser a completa
 		ArmorRenderer.submitTransformCopyingModel(contextModel, state, model, state, false, collector, pose,
-			RenderTypes.armorCutoutNoCull(BASE), light, OverlayTexture.NO_OVERLAY, color, null);
-		ArmorRenderer.submitTransformCopyingModel(contextModel, state, model, state, false, collector, pose,
-			RenderTypes.armorCutoutNoCull(DETAIL), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null);
-		// Luzes só acendem com energia
-		if (ExoArmorItem.getEnergy(stack) > 0) {
-			ArmorRenderer.submitTransformCopyingModel(contextModel, state, model, state, false, collector, pose,
-				RenderTypes.eyes(GLOW), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null);
-		}
+			RenderTypes.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor, null);
 	}
 }
