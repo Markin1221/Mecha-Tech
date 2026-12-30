@@ -38,13 +38,18 @@ public class MechaTechClient implements ClientModInitializer {
 		BlockEntityRenderers.register(ModBlockEntities.MECHA_ASSEMBLER, com.markin.mechatech.client.render.MechaAssemblerRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(com.markin.mechatech.entity.ModEntities.MECHA,
 			com.markin.mechatech.client.render.MechaEntityRenderer::new);
-		for (var type : java.util.List.of(ModEntities.SCRAP_DRONE, ModEntities.PATROL_MECHA, ModEntities.INFERNAL_MECHA, ModEntities.ETHER_COLOSSUS)) {
+		for (var type : java.util.List.of(ModEntities.SCRAP_DRONE, ModEntities.PATROL_MECHA, ModEntities.INFERNAL_MECHA, ModEntities.ETHER_COLOSSUS,
+			ModEntities.BOMB_CRAWLER, ModEntities.SIEGE_TANK, ModEntities.ETHER_WASP, ModEntities.REAPER)) {
 			net.minecraft.client.renderer.entity.EntityRenderers.register(type, com.markin.mechatech.client.render.MechaEntityRenderer::new);
 		}
+		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.MISSILE, com.markin.mechatech.client.render.MissileRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.INVASION, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.WRECK, com.markin.mechatech.client.render.MechaWreckRenderer::new);
 		MenuScreens.register(ModMenus.DISMANTLE, com.markin.mechatech.client.screen.DismantleScreen::new);
-		KeyMapping second = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.second_ability",
-			org.lwjgl.glfw.GLFW.GLFW_KEY_R, KeyMapping.Category.register(com.markin.mechatech.MechaTech.id("mechatech"))));
+		com.markin.mechatech.client.fx.HitFx.register();
+		KeyMapping.Category keys = KeyMapping.Category.register(com.markin.mechatech.MechaTech.id("mechatech"));
+		KeyMapping second = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.second_ability", org.lwjgl.glfw.GLFW.GLFW_KEY_R, keys));
+		KeyMapping overdrive = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.overdrive", org.lwjgl.glfw.GLFW.GLFW_KEY_G, keys));
 		MenuScreens.register(com.markin.mechatech.menu.ModMenus.MECHA_ASSEMBLER, com.markin.mechatech.client.screen.MechaAssemblerScreen::new);
 		// Câmera em 3ª pessoa enquanto pilota o mecha
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -59,6 +64,7 @@ public class MechaTechClient implements ClientModInitializer {
 			MechaHud.tick();
 			// Tecla R = 2ª habilidade
 			while (second.consumeClick()) if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(1));
+			while (overdrive.consumeClick()) if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(com.markin.mechatech.network.MechaActionPayload.OVERDRIVE));
 			ExoClient.tick(mc);
 		});
 		// Painel do piloto (e esconde os corações de montaria do vanilla)

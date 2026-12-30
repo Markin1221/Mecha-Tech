@@ -19,6 +19,11 @@ import com.markin.mechatech.mecha.PartType;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Unit;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.markin.mechatech.component.ModComponents;
 
@@ -92,6 +97,16 @@ public class ModItems {
 	public static final Item MODULE_STRENGTH = module(ExoModule.STRENGTH);
 	public static final Item MODULE_RESISTANCE = module(ExoModule.RESISTANCE);
 	public static final Item MODULE_SPEED = module(ExoModule.SPEED);
+	public static final Item UPGRADE_KIT = register("upgrade_kit", p -> new Item(p) {
+		@Override
+		public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+			tooltip.accept(Component.translatable("tooltip.mechatech.upgrade_kit").withStyle(ChatFormatting.GRAY));
+		}
+	}, new Item.Properties());
+
+	public static final Item ORBITAL_BEACON = register("orbital_beacon", OrbitalBeaconItem::new, new Item.Properties());
+	public static final Item WAR_BEACON = register("war_beacon", WarBeaconItem::new, new Item.Properties());
+
 	public static final Item MODULE_STEP_ASSIST = module(ExoModule.STEP_ASSIST);
 	public static final Item MODULE_JUMP_BOOST = module(ExoModule.JUMP_BOOST);
 	public static final Item MODULE_FALL_DAMPING = module(ExoModule.FALL_DAMPING);

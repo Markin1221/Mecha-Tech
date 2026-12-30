@@ -14,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import com.markin.mechatech.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -167,7 +167,7 @@ public class PartForgeBlockEntity extends MachineBlockEntity implements MenuProv
 					be.items.set(OUTPUT_SLOT, createPart(v, be.scale));
 					be.progress = 0;
 					be.setBuilding("", 0);
-					level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.3f);
+					level.playSound(null, pos, ModSounds.WELD, SoundSource.BLOCKS, 0.8f, 1.2f);
 				}
 				be.setChanged();
 			}

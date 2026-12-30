@@ -24,6 +24,8 @@ public class MechaTech implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModSounds.initialize();
+		ModParticles.initialize();
 		ModComponents.initialize();
 		ModBlocks.initialize();
 		com.markin.mechatech.mecha.MechaParts.initialize();
@@ -35,6 +37,7 @@ public class MechaTech implements ModInitializer {
 		ModWorldGen.initialize();
 		com.markin.mechatech.entity.ModEntities.initialize();
 		com.markin.mechatech.entity.MechaAbilities.register();
+		com.markin.mechatech.entity.HitFeedback.register();
 		ExoArmorHandler.register();
 
 		LOGGER.info("Mecha-Tech carregado!");

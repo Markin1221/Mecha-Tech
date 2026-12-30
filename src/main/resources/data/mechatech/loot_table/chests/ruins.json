@@ -187,6 +187,11 @@
       }
      ],
      "weight": 12
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mechatech:upgrade_kit",
+     "weight": 5
     }
    ]
   }

@@ -1,0 +1,31 @@
+{
+ "parent": "mechatech:pilot",
+ "display": {
+  "icon": {
+   "id": "mechatech:dismantle_key"
+  },
+  "title": {
+   "translate": "advancements.mechatech.patrol.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.patrol.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:player_killed_entity",
+   "conditions": {
+    "entity": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "type": "mechatech:patrol_mecha"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

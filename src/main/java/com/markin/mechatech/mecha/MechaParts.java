@@ -50,6 +50,7 @@ public final class MechaParts {
 		add(new PartVariant("beast_head", PartType.HEAD, 6, 5, 4, 0, 2, 0, 0, List.of(
 			cost(ModItems.TITANIUM_STEEL_INGOT, 4), cost(ModItems.SERVO_MOTOR, 2), cost(ModItems.BASIC_CIRCUIT, 2))));
 		add(new PartVariant("colossus_head", PartType.HEAD, 6, 10, 2, 0, 1, 0, 0, List.of())); // exclusiva do Colosso
+		add(new PartVariant("reaper_head", PartType.HEAD, 5, 8, 4, 1, 1, 0, 0, List.of())); // exclusiva do Ceifador: Overdrive enche em dobro
 		// ===== TORSO =====
 		add(new PartVariant("light_torso", PartType.TORSO, 20, 6, 0, 0, 2, 80, 400, List.of(
 			cost(ModItems.TITANIUM_STEEL_INGOT, 6), cost(ModItems.TITANIUM_PLATE, 6), cost(ModItems.BASIC_CIRCUIT, 2))));
@@ -77,6 +78,10 @@ public final class MechaParts {
 		add(new PartVariant("railgun_arm", PartType.ARM, 22, 6, 12, 0, 8, 0, 0, List.of(
 			cost(ModItems.ARMORED_PLATE, 6), cost(ModItems.NEODYMIUM_MAGNET, 8), cost(ModItems.ETHER_CRYSTAL, 3), cost(ModItems.BASIC_CIRCUIT, 4))));
 		add(new PartVariant("plasma_arm", PartType.ARM, 16, 7, 11, 0, 5, 0, 0, List.of())); // exclusivo do Mecha Infernal
+		add(new PartVariant("blade_arm", PartType.ARM, 10, 3, 13, 1, 4, 0, 0, List.of(
+			cost(ModItems.ARMORED_PLATE, 3), cost(ModItems.SERVO_MOTOR, 3), cost(ModItems.RUBIC_COBALT_INGOT, 4), cost(Items.BLAZE_ROD, 4))));
+		add(new PartVariant("missile_arm", PartType.ARM, 18, 5, 9, 0, 6, 0, 0, List.of(
+			cost(ModItems.ARMORED_PLATE, 4), cost(ModItems.BASIC_CIRCUIT, 4), cost(ModItems.SERVO_MOTOR, 2), cost(Items.TNT, 4))));
 		// ===== PERNAS =====
 		add(new PartVariant("biped_legs", PartType.LEGS, 20, 6, 0, 6, 2, 0, 450, List.of(
 			cost(ModItems.TITANIUM_STEEL_INGOT, 8), cost(ModItems.SERVO_MOTOR, 4), cost(ModItems.TITANIUM_PLATE, 6))));

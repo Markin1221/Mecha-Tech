@@ -57,6 +57,7 @@ public class MechaWreckRenderer extends EntityRenderer<MechaWreck, MechaWreckRen
 				pose.translate(0, -l.hipY * 0.6f, 0);
 				pose.mulPose(Axis.ZP.rotationDegrees(28f));
 			}
+			case TANK -> pose.mulPose(Axis.ZP.rotationDegrees(19f));
 			default -> pose.mulPose(Axis.ZP.rotationDegrees(7f));
 		}
 		MechaPose.submit(s.parts, pose, collector, s.lightCoords, s.anim, 6, -1, 0);

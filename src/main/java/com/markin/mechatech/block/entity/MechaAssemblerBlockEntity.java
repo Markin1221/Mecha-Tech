@@ -20,7 +20,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import com.markin.mechatech.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -186,7 +186,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 				be.status = BUILDING;
 				if (level instanceof ServerLevel sl) {
 					if (be.progress % PART_TIME == PART_TIME - 1) {
-						sl.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5f, 0.8f);
+						sl.playSound(null, pos, ModSounds.WELD, SoundSource.BLOCKS, 0.8f, 1f);
 					}
 					if (level.getGameTime() % 6 == 0) {
 						double[] c = be.center();
@@ -223,7 +223,7 @@ public class MechaAssemblerBlockEntity extends MachineBlockEntity implements Men
 		items.set(OUTPUT, mecha);
 		progress = 0;
 		status = CHARGING;
-		level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.8f);
+		level.playSound(null, pos, ModSounds.READY, SoundSource.BLOCKS, 1f, 1f);
 	}
 
 	/** Conserta peças e vida do mecha da saída, 1% a cada 5 ticks. */

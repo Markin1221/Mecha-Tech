@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:patrol",
+ "display": {
+  "icon": {
+   "id": "mechatech:war_beacon"
+  },
+  "title": {
+   "translate": "advancements.mechatech.invasion.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.invasion.description"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:war_beacon"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "alarm": {
+  "subtitle": "subtitles.mechatech.alarm",
+  "sounds": [
+   "mechatech:alarm"
+  ]
+ },
+ "ambient": {
+  "subtitle": "subtitles.mechatech.ambient",
+  "sounds": [
+   {
+    "name": "mechatech:ambient1",
+    "volume": 0.35
+   },
+   {
+    "name": "mechatech:ambient2",
+    "volume": 0.35
+   }
+  ]
+ },
+ "blade": {
+  "subtitle": "subtitles.mechatech.blade",
+  "sounds": [
+   "mechatech:blade1",
+   "mechatech:blade2"
+  ]
+ },
+ "blast": {
+  "subtitle": "subtitles.mechatech.blast",
+  "sounds": [
+   "mechatech:blast"
+  ]
+ },
+ "cannon": {
+  "subtitle": "subtitles.mechatech.cannon",
+  "sounds": [
+   "mechatech:cannon1",
+   "mechatech:cannon2"
+  ]
+ },
+ "charge": {
+  "subtitle": "subtitles.mechatech.charge",
+  "sounds": [
+   "mechatech:charge"
+  ]
+ },
+ "claw": {
+  "subtitle": "subtitles.mechatech.claw",
+  "sounds": [
+   "mechatech:claw"
+  ]
+ },
+ "death": {
+  "subtitle": "subtitles.mechatech.death",
+  "sounds": [
+   "mechatech:death"
+  ]
+ },
+ "drill": {
+  "subtitle": "subtitles.mechatech.drill",
+  "sounds": [
+   {
+    "name": "mechatech:drill1",
+    "volume": 0.6
+   },
+   {
+    "name": "mechatech:drill2",
+    "volume": 0.6
+   }
+  ]
+ },
+ "engine_start": {
+  "subtitle": "subtitles.mechatech.engine_start",
+  "sounds": [
+   {
+    "name": "mechatech:engine_start",
+    "volume": 0.7
+   }
+  ]
+ },
+ "engine_stop": {
+  "subtitle": "subtitles.mechatech.engine_stop",
+  "sounds": [
+   {
+    "name": "mechatech:engine_stop",
+    "volume": 0.6
+   }
+  ]
+ },
+ "hit_crit": {
+  "subtitle": "subtitles.mechatech.hit_crit",
+  "sounds": [
+   "mechatech:hit_crit"
+  ]
+ },
+ "hit_impact": {
+  "subtitle": "subtitles.mechatech.hit_impact",
+  "sounds": [
+   "mechatech:hit_impact1",
+   "mechatech:hit_impact2",
+   "mechatech:hit_impact3"
+  ]
+ },
+ "hit_slash": {
+  "subtitle": "subtitles.mechatech.hit_slash",
+  "sounds": [
+   "mechatech:hit_slash1",
+   "mechatech:hit_slash2",
+   "mechatech:hit_slash3"
+  ]
+ },
+ "hurt": {
+  "subtitle": "subtitles.mechatech.hurt",
+  "sounds": [
+   "mechatech:hurt1",
+   "mechatech:hurt2",
+   "mechatech:hurt3"
+  ]
+ },
+ "jet": {
+  "subtitle": "subtitles.mechatech.jet",
+  "sounds": [
+   {
+    "name": "mechatech:jet1",
+    "volume": 0.5
+   },
+   {
+    "name": "mechatech:jet2",
+    "volume": 0.5
+   },
+   {
+    "name": "mechatech:jet3",
+    "volume": 0.5
+   }
+  ]
+ },
+ "laser": {
+  "subtitle": "subtitles.mechatech.laser",
+  "sounds": [
+   "mechatech:laser1",
+   "mechatech:laser2"
+  ]
+ },
+ "missile": {
+  "subtitle": "subtitles.mechatech.missile",
+  "sounds": [
+   "mechatech:missile1",
+   "mechatech:missile2"
+  ]
+ },
+ "orbital": {
+  "subtitle": "subtitles.mechatech.orbital",
+  "sounds": [
+   "mechatech:orbital"
+  ]
+ },
+ "overdrive": {
+  "subtitle": "subtitles.mechatech.overdrive",
+  "sounds": [
+   "mechatech:overdrive"
+  ]
+ },
+ "plasma": {
+  "subtitle": "subtitles.mechatech.plasma",
+  "sounds": [
+   "mechatech:plasma"
+  ]
+ },
+ "railgun": {
+  "subtitle": "subtitles.mechatech.railgun",
+  "sounds": [
+   "mechatech:railgun"
+  ]
+ },
+ "ready": {
+  "subtitle": "subtitles.mechatech.ready",
+  "sounds": [
+   "mechatech:ready"
+  ]
+ },
+ "saw": {
+  "subtitle": "subtitles.mechatech.saw",
+  "sounds": [
+   {
+    "name": "mechatech:saw",
+    "volume": 0.6
+   }
+  ]
+ },
+ "shield": {
+  "subtitle": "subtitles.mechatech.shield",
+  "sounds": [
+   "mechatech:shield"
+  ]
+ },
+ "slam": {
+  "subtitle": "subtitles.mechatech.slam",
+  "sounds": [
+   "mechatech:slam"
+  ]
+ },
+ "step": {
+  "subtitle": "subtitles.mechatech.step",
+  "sounds": [
+   {
+    "name": "mechatech:step1",
+    "volume": 0.7
+   },
+   {
+    "name": "mechatech:step2",
+    "volume": 0.7
+   },
+   {
+    "name": "mechatech:step3",
+    "volume": 0.7
+   }
+  ]
+ },
+ "treads": {
+  "subtitle": "subtitles.mechatech.treads",
+  "sounds": [
+   {
+    "name": "mechatech:treads",
+    "volume": 0.5
+   }
+  ]
+ },
+ "upgrade": {
+  "subtitle": "subtitles.mechatech.upgrade",
+  "sounds": [
+   "mechatech:upgrade"
+  ]
+ },
+ "weld": {
+  "subtitle": "subtitles.mechatech.weld",
+  "sounds": [
+   "mechatech:weld1",
+   "mechatech:weld2"
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "parent": "mechatech:mecha",
+ "display": {
+  "icon": {
+   "id": "mechatech:mecha"
+  },
+  "title": {
+   "translate": "advancements.mechatech.pilot.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.pilot.description"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "vehicle": {
+        "type": "mechatech:mecha"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:workbench",
+ "display": {
+  "icon": {
+   "id": "mechatech:combustion_generator"
+  },
+  "title": {
+   "translate": "advancements.mechatech.generator.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.generator.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:combustion_generator"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -18,7 +18,8 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import com.markin.mechatech.ModSounds;
+import com.markin.mechatech.network.MobFxPayload;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
@@ -40,7 +41,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -49,22 +49,45 @@ import net.minecraft.world.phys.Vec3;
 public class HostileMecha extends Monster implements MechaLike {
 	private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(HostileMecha.class, EntityDataSerializers.INT);
 
+	private static final EntityDataAccessor<Boolean> RAGE = SynchedEntityData.defineId(HostileMecha.class, EntityDataSerializers.BOOLEAN);
+
 	public enum Kind {
 		SCRAP_DRONE(1, 45, 18, 4, 0.5, 50, "sensor_head", "light_torso", "claw_arm", "fist_arm", "", "jet_backpack", 0x9A6A45, 0x5A5048, 0xFF4A30),
 		PATROL_MECHA(2, 100, 70, 9, 0.23, 60, "radar_head", "standard_torso", "cannon_arm", "saw_arm", "jumper_legs", "", 0x5F6B4A, 0x2E3328, 0xFF3A2A),
 		INFERNAL_MECHA(3, 150, 160, 14, 0.25, 45, "beast_head", "armored_torso", "plasma_arm", "claw_arm", "beast_legs", "battery_backpack", 0x7A1F1A, 0x2A1412, 0xFFA020),
-		ETHER_COLOSSUS(4, 280, 600, 22, 0.26, 70, "colossus_head", "titan_torso", "railgun_arm", "claw_arm", "quad_legs", "ether_backpack", 0x4A3A78, 0xD8D0F0, 0xFF5CF0);
+		ETHER_COLOSSUS(4, 280, 600, 22, 0.26, 70, "colossus_head", "titan_torso", "railgun_arm", "claw_arm", "quad_legs", "ether_backpack", 0x4A3A78, 0xD8D0F0, 0xFF5CF0),
+		/** Corre até o jogador e explode. */
+		BOMB_CRAWLER(1, 42, 14, 3, 0.36, 40, "radar_head", "light_torso", "fist_arm", "fist_arm", "quad_legs", "storage_backpack", 0xC8901E, 0x26262A, 0xFF4020),
+		/** Artilharia: salvas de mísseis de longe. */
+		SIEGE_TANK(3, 160, 130, 12, 0.16, 90, "radar_head", "armored_torso", "missile_arm", "missile_arm", "tread_legs", "battery_backpack", 0x8A7A52, 0x3A3326, 0xFFB020),
+		/** Voa em círculo e atira laser. */
+		ETHER_WASP(2, 60, 34, 5, 0.6, 35, "thermal_head", "light_torso", "plasma_arm", "plasma_arm", "", "jet_backpack", 0x2C2440, 0xE8C040, 0xC060FF),
+		/** Chefe da invasão: duelo de lâminas; na metade da vida entra em Overdrive. */
+		REAPER(4, 170, 340, 17, 0.33, 60, "reaper_head", "armored_torso", "blade_arm", "blade_arm", "biped_legs", "jet_backpack", 0x1C1C24, 0x9A1420, 0xFF2838);
 
 		public final int tier, scale;
+		public final boolean flies;
 		final double health, damage, speed;
 		final int shotDelay;
+		/** Cor da 2ª fase (0 = não se transforma). */
+		public int rage;
+
+		static {
+			PATROL_MECHA.rage = 0xFF8A20;
+			INFERNAL_MECHA.rage = 0x38C8FF; // fogo azul
+			ETHER_COLOSSUS.rage = 0xFF4060;
+			SIEGE_TANK.rage = 0xFF3818;
+			ETHER_WASP.rage = 0x50FFB0;
+			REAPER.rage = 0xB048FF;
+		}
 		public final MechaData data;
-		final MechaLayout layout;
+		public final MechaLayout layout;
 
 		Kind(int tier, int scale, double health, double damage, double speed, int shotDelay, String head, String torso, String armL, String armR,
 			 String legs, String pack, int primary, int accent, int light) {
 			this.tier = tier;
 			this.scale = scale;
+			this.flies = head.equals("sensor_head") && legs.isEmpty() || name().equals("ETHER_WASP");
 			this.health = health;
 			this.damage = damage;
 			this.speed = speed;
@@ -90,32 +113,51 @@ public class HostileMecha extends Monster implements MechaLike {
 
 	private final MechaAnim anim = new MechaAnim();
 	private final ServerBossEvent bar;
-	private int shot, stomp = 160, summon = 300;
+	/** Morte: pausa, luz rachando o corpo, explosão (DEATH_BLAST) e dissolve até virar carcaça (DEATH_END). */
+	public static final int DEATH_BLAST = 28, DEATH_END = 42;
+	private static final net.minecraft.resources.Identifier RAGE_SPEED = com.markin.mechatech.MechaTech.id("rage_speed");
+
+	private enum Attack { MELEE, SHOT, DASH, SLAM }
+
+	private int shot, summon = 300, fuse, dash = 60, slam = 100, swing = 40;
+	/** Ataque sendo preparado e quantos ticks faltam pra sair. */
+	private Attack pending;
+	private int windup, cut, transform;
 
 	public HostileMecha(EntityType<? extends HostileMecha> type, Level level) {
 		super(type, level);
 		this.xpReward = kind().tier * kind().tier * 10;
 		this.shot = kind().shotDelay;
-		if (kind() == Kind.SCRAP_DRONE) this.moveControl = new FlyingMoveControl(this, 20, true);
-		this.bar = kind() == Kind.ETHER_COLOSSUS
-			? new ServerBossEvent(UUID.randomUUID(), getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10) : null;
+		if (kind().flies) this.moveControl = new FlyingMoveControl(this, 20, true);
+		this.bar = kind() == Kind.ETHER_COLOSSUS || kind() == Kind.REAPER
+			? new ServerBossEvent(UUID.randomUUID(), getDisplayName(), kind() == Kind.REAPER ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10) : null;
 		if (bar != null) setPersistenceRequired();
 	}
 
 	public Kind kind() { return KINDS.get(getType()); }
 	@Override public MechaData data() { return kind().data; }
 	@Override public MechaAnim anim() { return anim; }
+	@Override public boolean overdrive() { return entityData.get(RAGE); }
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(ACTION, 0);
+		builder.define(RAGE, false);
 	}
 
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+		if (kind() != Kind.ETHER_WASP) goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true) {
+			@Override
+			protected void checkAndPerformAttack(LivingEntity target) {
+				if (canPerformAttack(target) && kind() != Kind.BOMB_CRAWLER) { // em vez de bater na hora, prepara o golpe
+					resetAttackCooldown();
+					prepare(Attack.MELEE, 7 + kind().tier * 2);
+				}
+			}
+		});
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12f));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -125,7 +167,7 @@ public class HostileMecha extends Monster implements MechaLike {
 
 	@Override
 	protected PathNavigation createNavigation(Level level) {
-		return kind() == Kind.SCRAP_DRONE ? new FlyingPathNavigation(this, level) : super.createNavigation(level);
+		return kind().flies ? new FlyingPathNavigation(this, level) : super.createNavigation(level);
 	}
 
 	@Override
@@ -139,7 +181,7 @@ public class HostileMecha extends Monster implements MechaLike {
 		super.tick();
 		if (level().isClientSide()) {
 			anim.tick(this, data().height(), entityData.get(ACTION));
-			if (kind() == Kind.SCRAP_DRONE && tickCount % 3 == 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, -0.05, 0);
+			if (kind().flies && tickCount % 3 == 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, -0.05, 0);
 		}
 	}
 
@@ -148,34 +190,77 @@ public class HostileMecha extends Monster implements MechaLike {
 		super.customServerAiStep(level);
 		if (bar != null) bar.setProgress(getHealth() / getMaxHealth());
 		LivingEntity t = getTarget();
-		if (t == null || !t.isAlive()) return;
+		if (kind().rage != 0 && !overdrive() && getHealth() < getMaxHealth() * 0.5f) transform(level);
+		if (transform > 0) {
+			transform--;
+			brake();
+			return;
+		}
+		if (t == null || !t.isAlive()) {
+			fuse = windup = cut = 0;
+			if (kind() == Kind.BOMB_CRAWLER) entityData.set(RAGE, false);
+			return;
+		}
 		double dist = distanceTo(t);
-		boolean rage = bar != null && getHealth() < getMaxHealth() * 0.5f;
+		if (kind() == Kind.BOMB_CRAWLER) {
+			tickFuse(level, dist);
+			return;
+		}
+		if (kind() == Kind.ETHER_WASP) {
+			double a = tickCount * 0.05 + getId();
+			getMoveControl().setWantedPosition(t.getX() + Math.cos(a) * 9, t.getY() + 5 + Math.sin(a * 2), t.getZ() + Math.sin(a) * 9, 1.2);
+			getLookControl().setLookAt(t);
+		}
+		if (kind() == Kind.ETHER_COLOSSUS && tickCount % 5 == 0) MechaAbilities.trample(level, this);
+		// corte que fecha a investida
+		if (cut > 0 && --cut == 0) slash(level, t);
+		if (windup > 0) {
+			if (!kind().flies) brake();
+			getLookControl().setLookAt(t, 30, 30);
+			if (--windup == 0) execute(level, t);
+			return;
+		}
+		chooseAttack(level, t, dist);
+	}
 
-		if (--shot <= 0 && dist > 4 && hasLineOfSight(t)) {
-			shot = rage ? kind().shotDelay / 2 : kind().shotDelay;
-			Vec3 from = position().add(0, kind().layout.armY_L, 0).add(Vec3.directionFromRotation(0, yBodyRot).scale(getBbWidth() * 0.6 + 0.6));
-			Vec3 dir = t.getEyePosition().subtract(0, 0.4, 0).subtract(from).normalize();
-			switch (kind()) {
-				case INFERNAL_MECHA -> MechaAbilities.plasma(level, this, from, dir);
-				case ETHER_COLOSSUS -> MechaAbilities.rail(level, this, from, dir, rage ? 18 : 14);
-				default -> {
-					SmallFireball f = new SmallFireball(level, this, dir);
-					f.setPos(from);
-					level.addFreshEntity(f);
-					playSound(SoundEvents.BLAZE_SHOOT, 0.8f, 1.4f);
-				}
-			}
-			act();
+	private void brake() {
+		getNavigation().stop();
+		Vec3 v = getDeltaMovement();
+		setDeltaMovement(v.x * 0.5, v.y, v.z * 0.5);
+	}
+
+	/** 2ª fase: explosão de aura, cor nova, mais rápido. Empurra quem está perto, sem dano. */
+	private void transform(ServerLevel level) {
+		entityData.set(RAGE, true);
+		transform = 25;
+		windup = cut = 0;
+		getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(RAGE_SPEED, 0.2,
+			net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5, 2, 5), e -> e != this && !(e instanceof HostileMecha) && !e.isPassenger())) {
+			Vec3 d = e.position().subtract(position()).normalize();
+			e.setDeltaMovement(d.x * 1.1, 0.4, d.z * 1.1);
+			e.hurtMarked = true;
 		}
-		if (bar == null) return;
-		// Colosso: pisão em volta e reforço de drones na segunda metade da luta
-		if (--stomp <= 0 && dist < 14) {
-			stomp = rage ? 90 : 150;
-			MechaAbilities.shockwave(level, this, 8, 14);
-			act();
-		}
-		if (rage && --summon <= 0) {
+		MobFxPayload.send(this, MobFxPayload.TRANSFORM, transform, 1.5 + getBbWidth(), Vec3.ZERO);
+		act();
+	}
+
+	/** Começa o aviso; na 2ª fase tudo sai mais rápido. */
+	private void prepare(Attack a, int ticks) {
+		if (windup > 0 || transform > 0 || cut > 0) return;
+		pending = a;
+		windup = overdrive() ? Math.max(5, Math.round(ticks * 0.65f)) : ticks;
+		MobFxPayload.send(this, MobFxPayload.WINDUP, windup, 0, Vec3.ZERO);
+	}
+
+	private int cooldown(int ticks) { return overdrive() ? ticks * 6 / 10 : ticks; }
+
+	private double slamRadius() { return 3.5 + data().height() * 0.65; }
+
+	private void chooseAttack(ServerLevel level, LivingEntity t, double dist) {
+		boolean see = hasLineOfSight(t), dasher = kind() == Kind.REAPER || kind() == Kind.INFERNAL_MECHA;
+		shot--; dash--; slam--; swing--; summon--;
+		if (kind() == Kind.ETHER_COLOSSUS && overdrive() && summon <= 0) {
 			summon = 400;
 			for (int i = 0; i < 2; i++) {
 				HostileMecha drone = ModEntities.SCRAP_DRONE.create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -184,7 +269,82 @@ public class HostileMecha extends Monster implements MechaLike {
 				level.addFreshEntity(drone);
 			}
 		}
-		if (tickCount % 5 == 0) MechaAbilities.trample(level, this);
+		if ((dasher || kind() == Kind.ETHER_COLOSSUS) && slam <= 0 && dist < slamRadius() * 0.8 && onGround()) {
+			slam = cooldown(kind() == Kind.ETHER_COLOSSUS ? 150 : 200);
+			prepare(Attack.SLAM, 20);
+		} else if (dasher && dash <= 0 && dist > 4 && dist < 22 && see) {
+			dash = cooldown(kind() == Kind.REAPER ? 60 : 110);
+			prepare(Attack.DASH, 10);
+		} else if (kind() == Kind.REAPER && swing <= 0 && dist < 6.5) {
+			swing = cooldown(55);
+			prepare(Attack.MELEE, 10);
+		} else if (shot <= 0 && see && (kind() == Kind.REAPER ? overdrive() : dist > 4)) {
+			shot = cooldown(kind() == Kind.REAPER ? 220 : kind().shotDelay);
+			prepare(Attack.SHOT, 9 + kind().tier * 2);
+		}
+	}
+
+	private void execute(ServerLevel level, LivingEntity t) {
+		act();
+		Vec3 to = t.position().subtract(position()), flat = new Vec3(to.x, 0, to.z).normalize();
+		switch (pending) {
+			case MELEE -> slash(level, t);
+			case SHOT -> shoot(level, t);
+			case DASH -> {
+				double dist = distanceTo(t);
+				setDeltaMovement(flat.x * Math.min(2.2, dist * 0.22), 0.25 + Math.max(0, Math.min(0.9, to.y * 0.15)), flat.z * Math.min(2.2, dist * 0.22));
+				cut = 7;
+				MobFxPayload.send(this, MobFxPayload.DASH, 9, 0, flat);
+			}
+			case SLAM -> {
+				double r = slamRadius();
+				// Só pega quem está no chão: pular desvia
+				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(r, 1, r), e -> e != this && !(e instanceof HostileMecha) && !e.isPassenger() && e.onGround())) {
+					if (e.position().subtract(position()).horizontalDistance() - e.getBbWidth() / 2 > r) continue;
+					MechaAbilities.hit(level, this, e, (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8f);
+					Vec3 d = e.position().subtract(position()).normalize();
+					e.setDeltaMovement(d.x * 0.5, 0.65, d.z * 0.5);
+					e.hurtMarked = true;
+				}
+				MobFxPayload.send(this, MobFxPayload.SLAM, 0, r, Vec3.ZERO);
+			}
+		}
+	}
+
+	/** Golpe em leque pra onde o alvo está agora: dá pra desviar saindo do alcance durante o aviso. */
+	private void slash(ServerLevel level, LivingEntity t) {
+		Vec3 to = t.position().subtract(position());
+		double range = kind() == Kind.REAPER ? 6 : getBbWidth() * 0.5 + 2.4;
+		Overdrive.slash(level, this, this, to.horizontalDistanceSqr() < 0.01 ? Vec3.directionFromRotation(0, yBodyRot) : to, range,
+			kind() == Kind.REAPER ? overdrive() ? 15 : 11 : (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+		if (cut == 0 && pending == Attack.DASH) act();
+	}
+
+	private void shoot(ServerLevel level, LivingEntity t) {
+		Vec3 from = position().add(0, kind().layout.armY_L, 0).add(Vec3.directionFromRotation(0, yBodyRot).scale(getBbWidth() * 0.6 + 0.6));
+		Vec3 dir = t.getEyePosition().subtract(0, 0.4, 0).subtract(from).normalize();
+		switch (kind()) {
+			case INFERNAL_MECHA -> MechaAbilities.plasma(level, this, from, dir);
+			case SIEGE_TANK -> MechaAbilities.missiles(level, this, this, dir, 4, 5, java.util.List.of(t));
+			case REAPER -> MechaAbilities.missiles(level, this, this, dir, 6, 5, java.util.List.of(t));
+			case ETHER_WASP -> MechaAbilities.rail(level, this, from, dir, 5, ModSounds.LASER);
+			case ETHER_COLOSSUS -> MechaAbilities.rail(level, this, from, dir, overdrive() ? 18 : 14);
+			default -> {
+				MechaAbilities.fireball(level, this, from, dir);
+				playSound(ModSounds.PLASMA, 0.8f, 1.5f);
+			}
+		}
+	}
+
+	/** Rastejador: perto do alvo acende o pavio (1 s); se afastar, apaga. */
+	private void tickFuse(ServerLevel level, double dist) {
+		fuse = dist < 3.2 ? fuse + 1 : Math.max(0, fuse - 1);
+		entityData.set(RAGE, fuse > 0 && fuse / 3 % 2 == 0);
+		if (fuse > 0 && fuse % 5 == 1) playSound(ModSounds.AMBIENT, 1f, 1.4f + fuse * 0.03f);
+		if (fuse < 20) return;
+		level.explode(this, getX(), getY() + 0.5, getZ(), 2.4f, false, Level.ExplosionInteraction.NONE);
+		MobFxPayload.send(this, MobFxPayload.BLAST, 0, 2.2, Vec3.ZERO);
+		discard();
 	}
 
 	private void act() { entityData.set(ACTION, entityData.get(ACTION) + 1); }
@@ -192,19 +352,22 @@ public class HostileMecha extends Monster implements MechaLike {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
-		if (level() instanceof ServerLevel level) {
-			MechaWreck wreck = new MechaWreck(ModEntities.WRECK, level);
-			wreck.setData(data(), kind().tier);
-			wreck.snapTo(getX(), getY(), getZ(), yBodyRot, 0);
-			level.addFreshEntity(wreck);
-			level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + data().height() * 0.5, getZ(), kind().tier * 3, 0.5, data().height() * 0.25, 0.5, 0);
-		}
+		if (bar != null) bar.setProgress(0);
 	}
 
-	/** A carcaça já apareceu no lugar: some na hora, sem a animação de tombar. */
+	/** Segura o corpo no lugar enquanto a morte acontece; a carcaça só aparece no fim. */
 	@Override
 	protected void tickDeath() {
-		if (level() instanceof ServerLevel) remove(RemovalReason.KILLED);
+		deathTime++;
+		if (!(level() instanceof ServerLevel level)) return;
+		setDeltaMovement(getDeltaMovement().multiply(0.3, kind().flies ? 0 : 1, 0.3));
+		if (deathTime == DEATH_BLAST) MobFxPayload.send(this, MobFxPayload.BLAST, 0, 1.2 + data().height() * 0.6, Vec3.ZERO);
+		if (deathTime < DEATH_END || isRemoved()) return;
+		MechaWreck wreck = new MechaWreck(ModEntities.WRECK, level);
+		wreck.setData(data(), kind().tier);
+		wreck.snapTo(getX(), getY(), getZ(), yBodyRot, 0);
+		level.addFreshEntity(wreck);
+		remove(RemovalReason.KILLED);
 	}
 
 	@Override
@@ -220,8 +383,10 @@ public class HostileMecha extends Monster implements MechaLike {
 	}
 
 	@Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }
-	@Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SoundEvents.IRON_GOLEM_STEP, 0.7f, 0.9f - kind().tier * 0.1f); }
-	@Override protected SoundEvent getAmbientSound() { return SoundEvents.BEACON_AMBIENT; }
-	@Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.IRON_GOLEM_HURT; }
-	@Override protected SoundEvent getDeathSound() { return SoundEvents.IRON_GOLEM_DEATH; }
+	@Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(ModSounds.STEP, 0.7f, 1.35f - kind().tier * 0.15f); }
+	/** Um som por passada da animação, não por bloco. */
+	@Override protected float nextStep() { return moveDist + kind().layout.height * 0.285f; }
+	@Override protected SoundEvent getAmbientSound() { return ModSounds.AMBIENT; }
+	@Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.HURT; }
+	@Override protected SoundEvent getDeathSound() { return ModSounds.DEATH; }
 }

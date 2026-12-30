@@ -30,6 +30,17 @@ public class ModEntities {
 	public static final EntityType<HostileMecha> INFERNAL_MECHA = hostile("infernal_mecha", Kind.INFERNAL_MECHA, true);
 	public static final EntityType<HostileMecha> ETHER_COLOSSUS = hostile("ether_colossus", Kind.ETHER_COLOSSUS, true);
 
+	/** Novos inimigos. */
+	public static final EntityType<HostileMecha> BOMB_CRAWLER = hostile("bomb_crawler", Kind.BOMB_CRAWLER, false);
+	public static final EntityType<HostileMecha> SIEGE_TANK = hostile("siege_tank", Kind.SIEGE_TANK, false);
+	public static final EntityType<HostileMecha> ETHER_WASP = hostile("ether_wasp", Kind.ETHER_WASP, false);
+	public static final EntityType<HostileMecha> REAPER = hostile("reaper", Kind.REAPER, true);
+
+	public static final EntityType<MissileEntity> MISSILE = register("missile",
+		EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC).sized(0.35f, 0.35f).clientTrackingRange(8).updateInterval(2).fireImmune().noLootTable());
+	public static final EntityType<InvasionEntity> INVASION = register("invasion",
+		EntityType.Builder.<InvasionEntity>of(InvasionEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(10).fireImmune().noLootTable());
+
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, MechaTech.id(name));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
@@ -50,8 +61,15 @@ public class ModEntities {
 		SpawnPlacements.register(SCRAP_DRONE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkSurfaceMonstersSpawnRules);
 		SpawnPlacements.register(PATROL_MECHA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
 		SpawnPlacements.register(INFERNAL_MECHA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules);
+		SpawnPlacements.register(BOMB_CRAWLER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
+		SpawnPlacements.register(SIEGE_TANK, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkSurfaceMonstersSpawnRules);
+		SpawnPlacements.register(ETHER_WASP, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
 		// Patrulheiro nasce nas ruínas (spawn_overrides da estrutura) e o Colosso na arena
 		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, SCRAP_DRONE, 12, 1, 2);
+		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BOMB_CRAWLER, 10, 1, 3);
+		BiomeModifications.addSpawn(BiomeSelectors.tag(net.minecraft.tags.BiomeTags.IS_BADLANDS).or(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.DESERT, net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.SAVANNA)),
+			MobCategory.MONSTER, SIEGE_TANK, 3, 1, 1);
+		BiomeModifications.addSpawn(BiomeSelectors.foundInTheEnd(), MobCategory.MONSTER, ETHER_WASP, 2, 1, 2);
 		BiomeModifications.addSpawn(BiomeSelectors.foundInTheNether(), MobCategory.MONSTER, INFERNAL_MECHA, 3, 1, 1);
 	}
 }

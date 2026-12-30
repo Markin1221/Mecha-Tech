@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:generator",
+ "display": {
+  "icon": {
+   "id": "mechatech:titanium_steel_ingot"
+  },
+  "title": {
+   "translate": "advancements.mechatech.alloy.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.alloy.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:titanium_steel_ingot"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  "SVS",
+  "PCP"
+ ],
+ "key": {
+  "S": "mechatech:mecha_scrap",
+  "V": "mechatech:servo_motor",
+  "P": "mechatech:titanium_steel_ingot",
+  "C": "mechatech:basic_circuit"
+ },
+ "result": {
+  "id": "mechatech:upgrade_kit",
+  "count": 1
+ }
+}

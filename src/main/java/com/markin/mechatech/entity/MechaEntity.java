@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.markin.mechatech.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -59,6 +60,15 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	private static final EntityDataAccessor<Integer> SHIELD = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
 
+	/** Overdrive: carga da barra (0..1000) e ticks restantes. ORBIT: 0 = normal, 1 = caindo do céu, 2 = subindo pra órbita. */
+	private static final EntityDataAccessor<Integer> CHARGE = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> OVERDRIVE = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> ORBIT = SynchedEntityData.defineId(MechaEntity.class, EntityDataSerializers.INT);
+	private static final net.minecraft.resources.Identifier OVERDRIVE_SPEED = com.markin.mechatech.MechaTech.id("overdrive_speed");
+	private int orbitTicks, dropY, barrage, meteorTicks;
+	private float meteor;
+	private double meteorY;
+
 	/** Cliente diz se a tecla de pulo está apertada. */
 	public static Predicate<Player> JUMP_KEY = Player::isJumping;
 
@@ -95,6 +105,9 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 		builder.define(COOLDOWN_B_MAX, 1);
 		builder.define(SHIELD, 0);
 		builder.define(ACTION, 0);
+		builder.define(CHARGE, 0);
+		builder.define(OVERDRIVE, 0);
+		builder.define(ORBIT, 0);
 	}
 
 	// ===== Dados =====
@@ -121,12 +134,105 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	public MechaAnim anim() { return anim; }
 	public int shield() { return entityData.get(SHIELD); }
 
+	// ===== Overdrive =====
+	public int charge() { return entityData.get(CHARGE); }
+	public int overdriveTicks() { return entityData.get(OVERDRIVE); }
+	@Override public boolean overdrive() { return overdriveTicks() > 0; }
+
+	void addCharge(float n) {
+		if (overdrive()) return;
+		entityData.set(CHARGE, Math.min(Overdrive.FULL, charge() + Math.round(data().has("reaper_head") ? n * 2 : n)));
+	}
+
+	void startOverdrive(Player p) {
+		if (charge() < Overdrive.FULL || overdrive() || getFirstPassenger() != p || !(level() instanceof ServerLevel sl)) return;
+		entityData.set(CHARGE, 0);
+		entityData.set(OVERDRIVE, Overdrive.DURATION);
+		getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(OVERDRIVE_SPEED, 0.4,
+			net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		Overdrive.start(sl, this, p);
+	}
+
+	void setMeteor(float damage) { meteor = damage; meteorTicks = 0; }
+	void setBarrage(int ticks) { barrage = ticks; }
+
+	private void tickOverdrive(ServerLevel sl) {
+		int od = overdriveTicks();
+		if (od > 0) {
+			entityData.set(OVERDRIVE, od - 1);
+			if (od == 1) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(OVERDRIVE_SPEED);
+			if (tickCount % 20 == 0) heal(1);
+		}
+		if (barrage > 0 && --barrage % 2 == 0 && getFirstPassenger() instanceof Player p) {
+			MechaAbilities.missiles(sl, p, this, p.getLookAngle(), 1, 7 + data().power() * 0.2f, targetsShuffled(sl, p));
+		}
+		if (meteor > 0) {
+			if (++meteorTicks > 8 && (onGround() || getY() == meteorY) || meteorTicks > 100) {
+				MechaAbilities.shockwave(sl, this, 10, meteor);
+				sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+				sl.playSound(null, blockPosition(), ModSounds.ORBITAL, SoundSource.PLAYERS, 1.5f, 1.2f);
+				meteor = 0;
+			}
+			meteorY = getY();
+		}
+	}
+
+	private List<LivingEntity> targetsShuffled(ServerLevel sl, Player p) {
+		List<LivingEntity> t = MechaAbilities.targets(sl, p, 48, 0);
+		java.util.Collections.shuffle(t);
+		return t;
+	}
+
+	// ===== Órbita =====
+	private boolean inOrbit() { return entityData.get(ORBIT) != 0; }
+
+	/** Começa a queda (o item já posicionou o mecha lá em cima). */
+	public void startDrop(int groundY) {
+		dropY = groundY;
+		entityData.set(ORBIT, 1);
+	}
+
+	private void launch(ServerLevel sl) {
+		ejectPassengers();
+		dropStorage(sl);
+		entityData.set(ORBIT, 2);
+		sl.playSound(null, blockPosition(), ModSounds.OVERDRIVE, SoundSource.NEUTRAL, 1.5f, 1.2f);
+	}
+
+	/** Movimento da queda/subida; devolve true enquanto o mecha não é do jogador. */
+	private boolean tickOrbit(ServerLevel sl) {
+		int state = entityData.get(ORBIT);
+		if (state == 0) return false;
+		orbitTicks++;
+		resetFallDistance();
+		if (state == 2) {
+			if (orbitTicks > 70) discard();
+			return true;
+		}
+		if (orbitTicks % 3 == 0) for (int i = 0; i < 24; i++) sl.sendParticles(Overdrive.RED, true, true, getX(), dropY + i * 1.5, getZ(), 1, 0.05, 0.2, 0.05, 0);
+		if (onGround() || orbitTicks > 200) {
+			entityData.set(ORBIT, 0);
+			setDeltaMovement(Vec3.ZERO);
+			sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+			sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, getX(), getY() + 0.3, getZ(), 60, 2.5, 0.3, 2.5, 0.03);
+			MechaAbilities.shockwave(sl, this, 5 + data().height(), 24, e -> e instanceof net.minecraft.world.entity.monster.Enemy);
+			sl.playSound(null, blockPosition(), ModSounds.ORBITAL, SoundSource.NEUTRAL, 3f, 1f);
+		}
+		return true;
+	}
+
+	/** Em subida o mecha já está guardado no sinalizador: salvar ele aqui duplicaria. */
+	@Override
+	public boolean shouldBeSaved() {
+		return entityData.get(ORBIT) != 2 && super.shouldBeSaved();
+	}
+
 	public void setEnergy(int e) {
 		entityData.set(ENERGY, Math.max(0, Math.min(e, data().maxEnergy())));
 	}
 
 	public boolean useEnergy(int amount) {
-		if (getFirstPassenger() instanceof Player p && p.isCreative()) return true;
+		if (overdrive() || getFirstPassenger() instanceof Player p && p.isCreative()) return true;
 		if (energy() < amount) return false;
 		setEnergy(energy() - amount);
 		return true;
@@ -241,6 +347,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	// ===== Interação =====
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+		if (inOrbit()) return InteractionResult.PASS;
 		ItemStack held = player.getItemInHand(hand);
 		if (!allows(player)) {
 			if (player instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("message.mechatech.locked").withColor(0xFF7060));
@@ -271,7 +378,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 		if (!isVehicle()) {
 			if (!level().isClientSide()) {
 				player.setYRot(getYRot());
-				player.startRiding(this);
+				if (player.startRiding(this) && energy() > 0) playSound(ModSounds.ENGINE_START, 1f, pitch());
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -298,6 +405,13 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 			playSound(SoundEvents.BEACON_POWER_SELECT, 0.8f, 1.6f);
 			return true;
 		}
+		if (held.is(ModItems.ORBITAL_BEACON) && !held.has(com.markin.mechatech.component.ModComponents.MECHA_DATA) && !isVehicle()) {
+			if (level() instanceof ServerLevel sl) {
+				com.markin.mechatech.items.OrbitalBeaconItem.store(held, com.markin.mechatech.items.MechaItem.data(toItem()));
+				launch(sl);
+			}
+			return true;
+		}
 		if (held.is(ModItems.LOCK_MODULE) && data().extra().owner().isEmpty()) {
 			if (level().isClientSide()) return true;
 			update(data().withExtra(data().extra().withOwner(player.getStringUUID())));
@@ -322,7 +436,10 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	@Override
 	protected void removePassenger(Entity passenger) {
 		super.removePassenger(passenger);
-		if (passenger instanceof ServerPlayer sp) MechaAbilities.clearPilot(sp);
+		if (passenger instanceof ServerPlayer sp) {
+			MechaAbilities.clearPilot(sp);
+			if (isAlive() && energy() > 0) playSound(ModSounds.ENGINE_STOP, 0.8f, pitch());
+		}
 	}
 
 	// ===== Pilotagem =====
@@ -362,14 +479,19 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	@Override
 	public void tick() {
+		int orbit = entityData.get(ORBIT);
+		if (orbit != 0 && !level().isClientSide()) setDeltaMovement(0, orbit == 1 ? -2.6 : Math.min(3, 0.004 * orbitTicks * orbitTicks), 0);
 		super.tick();
 		if (level().isClientSide()) {
 			clientAnim();
 			return;
 		}
 		ServerLevel sl = (ServerLevel) level();
-		if (cooldown(0) > 0) entityData.set(COOLDOWN, cooldown(0) - 1);
-		if (cooldown(1) > 0) entityData.set(COOLDOWN_B, cooldown(1) - 1);
+		if (tickOrbit(sl)) return;
+		tickOverdrive(sl);
+		int fast = overdrive() ? 2 : 1;
+		if (cooldown(0) > 0) entityData.set(COOLDOWN, Math.max(0, cooldown(0) - fast));
+		if (cooldown(1) > 0) entityData.set(COOLDOWN_B, Math.max(0, cooldown(1) - fast));
 		// Núcleo e mochila de Éter recarregam sozinhos
 		int regen = (data().extra().core() == 2 ? 4 : 0) + (data().has("ether_backpack") ? 8 : 0);
 		if (regen > 0 && tickCount % 10 == 0) setEnergy(energy() + regen * 10);
@@ -380,7 +502,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 			int use = 0;
 			if (moving) use += data().usage();
 			if (in.jump() && !onGround() && data().flies()) use += data().usage() * 3;
-			if (use > 0 && energy() > 0 && !sp.isCreative()) setEnergy(energy() - use);
+			if (use > 0 && energy() > 0 && !sp.isCreative() && !overdrive()) setEnergy(energy() - use);
 			if (tickCount % 10 == 0) MechaAbilities.applyPilot(sp, this);
 			if (tickCount % 20 == 0) MechaAbilities.headScan(sp, this, sl);
 			if (moving && tickCount % 4 == 0 && data().scale() >= 150) MechaAbilities.trample(sl, this);
@@ -389,7 +511,17 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	private void clientAnim() {
 		anim.tick(this, data().height(), entityData.get(ACTION));
+		float w = getBbWidth();
+		if (inOrbit()) for (int i = 0; i < 10; i++) {
+			level().addAlwaysVisibleParticle(i % 3 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.FLAME, true, getX() + (random.nextFloat() - 0.5) * w,
+				getY() + (entityData.get(ORBIT) == 1 ? getBbHeight() * random.nextFloat() : 0), getZ() + (random.nextFloat() - 0.5) * w, 0, entityData.get(ORBIT) == 1 ? 0.3 : -0.4, 0);
+		}
+		if (overdrive()) for (int i = 0; i < 3; i++) {
+			level().addParticle(i == 0 ? ParticleTypes.ELECTRIC_SPARK : Overdrive.RED, getX() + (random.nextFloat() - 0.5) * w * 1.4, getY() + random.nextFloat() * getBbHeight() * 0.7, // sem cobrir a cabine
+				getZ() + (random.nextFloat() - 0.5) * w * 1.4, 0, 0.12, 0);
+		}
 		if (!onGround() && getFirstPassenger() instanceof Player p && JUMP_KEY.test(p) && data().flies() && energy() > 0) {
+			if (tickCount % 6 == 0) level().playLocalSound(getX(), getY(), getZ(), ModSounds.JET, SoundSource.NEUTRAL, 0.6f, pitch(), false);
 			MechaLayout l = layout();
 			float r = Mth.DEG_TO_RAD * yBodyRot;
 			double bx = getX() + Mth.sin(r) * l.packZ, bz = getZ() - Mth.cos(r) * l.packZ;
@@ -404,12 +536,13 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	// ===== Dano / morte =====
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		if (source.getEntity() != null && hasPassenger(source.getEntity())) return false;
+		if (inOrbit() || source.getEntity() != null && hasPassenger(source.getEntity())) return false;
 		if (shield() > 0) {
 			amount *= 0.25f;
 			level.playSound(null, blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 1f, 0.7f);
 		}
 		if (!super.hurtServer(level, source, amount)) return false;
+		if (getFirstPassenger() != null) addCharge(amount * 5);
 		// O golpe também desgasta uma peça; a 100% ela para de funcionar
 		int i = random.nextInt(6);
 		MechaPartData part = data().parts().get(i);
@@ -428,7 +561,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	@Override
 	public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
 		if (distance > 3 && level() instanceof ServerLevel sl) {
-			sl.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 1.5f, 0.5f);
+			sl.playSound(null, blockPosition(), ModSounds.STEP, SoundSource.NEUTRAL, 1.5f, pitch() * 0.7f);
 			if (data().scale() >= 150) MechaAbilities.shockwave(sl, this, data().height() * 0.7, 6 + data().power() * 0.4f);
 		}
 		return super.causeFallDamage(distance, multiplier * 0.25f, source);
@@ -436,6 +569,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	@Override
 	protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+		if (entityData.get(ORBIT) == 2) return; // já está guardado no sinalizador
 		dropStorage(level);
 		for (MechaPartData p : data().parts()) {
 			if (MechaData.present(p)) spawnAtLocation(level, p.broken() ? new ItemStack(ModItems.MECHA_SCRAP, 2)
@@ -445,17 +579,28 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		playSound(SoundEvents.IRON_GOLEM_STEP, 0.8f, 0.6f);
+		playSound(layout().frame == MechaLayout.Frame.TANK ? ModSounds.TREADS : ModSounds.STEP, 0.7f, pitch());
+	}
+
+	/** Um som por passada da animação, não por bloco (mecha grande pisa mais devagar). */
+	@Override
+	protected float nextStep() {
+		return moveDist + layout().height * 0.285f;
+	}
+
+	/** Quanto maior o mecha, mais grave o som. */
+	private float pitch() {
+		return Math.max(0.6f, 1.25f - data().scale() * 0.0025f);
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.IRON_GOLEM_HURT;
+		return ModSounds.HURT;
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.IRON_GOLEM_DEATH;
+		return ModSounds.DEATH;
 	}
 
 	@Override
@@ -465,7 +610,8 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	@Override
 	public boolean isPickable() {
-		return isAlive();
+		// Pro próprio piloto não: a câmera fica dentro do mecha e a mira acertava ele em vez do inimigo
+		return isAlive() && !(level().isClientSide() && isLocalClientAuthoritative());
 	}
 
 	@Override

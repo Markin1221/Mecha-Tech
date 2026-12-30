@@ -135,7 +135,7 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 	// ===== Texto compacto pra sincronizar com o cliente (entidade) =====
 	public String encode() { // peças;peças;...;extra
 		StringBuilder b = new StringBuilder();
-		for (MechaPartData p : parts()) b.append(p.variant()).append(':').append(p.scale()).append(':').append(p.wear()).append(';');
+		for (MechaPartData p : parts()) b.append(p.variant()).append(':').append(p.scale()).append(':').append(p.wear()).append(':').append(p.level()).append(';');
 		return b.append(extra.encode()).toString();
 	}
 
@@ -144,7 +144,7 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 		String[] parts = s.split(";");
 		for (int i = 0; i < parts.length && i < 6; i++) {
 			String[] f = parts[i].split(":");
-			if (f.length == 3 && !f[0].isEmpty()) a[i] = new MechaPartData(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]));
+			if (f.length == 4 && !f[0].isEmpty()) a[i] = new MechaPartData(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]), Integer.parseInt(f[3]));
 		}
 		return new MechaData(a[0], a[1], a[2], a[3], a[4], a[5], energy, parts.length > 6 ? MechaExtra.decode(parts[6]) : MechaExtra.DEFAULT);
 	}

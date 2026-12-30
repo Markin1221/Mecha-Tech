@@ -5,7 +5,9 @@
 	"client": [
 		"MechaTechClientMixin",
 		"HideMechaPilotMixin",
-		"HideMechaHandsMixin"
+		"HideMechaHandsMixin",
+		"CameraShakeMixin",
+		"ItemStackRenderStateAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

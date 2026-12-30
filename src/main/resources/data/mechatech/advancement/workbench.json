@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:root",
+ "display": {
+  "icon": {
+   "id": "mechatech:mechanical_workbench"
+  },
+  "title": {
+   "translate": "advancements.mechatech.workbench.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.workbench.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:mechanical_workbench"
+     }
+    ]
+   }
+  }
+ }
+}

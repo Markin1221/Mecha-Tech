@@ -1,0 +1,19 @@
+{
+ "type": "mechatech:mechanical_crafting",
+ "pattern": [
+  " E ",
+  "PCP",
+  "NSN"
+ ],
+ "key": {
+  "E": "minecraft:ender_pearl",
+  "P": "mechatech:titanium_steel_ingot",
+  "C": "mechatech:basic_circuit",
+  "N": "mechatech:neodymium_magnet",
+  "S": "mechatech:reinforced_core"
+ },
+ "result": {
+  "id": "mechatech:orbital_beacon",
+  "count": 1
+ }
+}

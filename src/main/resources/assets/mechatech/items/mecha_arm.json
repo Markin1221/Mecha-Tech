@@ -869,6 +869,222 @@
     }
    },
    {
+    "when": "blade_arm_up",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/blade_arm_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "blade_arm_upm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/blade_arm_upm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "blade_arm_low",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/blade_arm_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "blade_arm_lowm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/blade_arm_lowm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm_up",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm_up",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm_upm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm_upm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm_low",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm_low",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm_lowm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm_lowm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm_rocket",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm_rocket",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
     "when": "fist_arm",
     "model": {
      "type": "minecraft:model",
@@ -1065,6 +1281,54 @@
     "model": {
      "type": "minecraft:model",
      "model": "mechatech:item/part/plasma_arm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "blade_arm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/blade_arm",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "missile_arm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/missile_arm",
      "tints": [
       {
        "type": "minecraft:custom_model_data",

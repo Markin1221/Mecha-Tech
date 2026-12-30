@@ -1,0 +1,34 @@
+{
+ "parent": "mechatech:invasion",
+ "display": {
+  "icon": {
+   "id": "mechatech:upgrade_kit"
+  },
+  "title": {
+   "translate": "advancements.mechatech.reaper.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.reaper.description"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:player_killed_entity",
+   "conditions": {
+    "entity": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "type": "mechatech:reaper"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "rewards": {
+  "experience": 200
+ }
+}

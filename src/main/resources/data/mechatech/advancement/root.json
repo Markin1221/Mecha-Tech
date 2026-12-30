@@ -1,0 +1,29 @@
+{
+ "display": {
+  "icon": {
+   "id": "mechatech:raw_titanium"
+  },
+  "title": {
+   "translate": "advancements.mechatech.root.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.root.description"
+  },
+  "frame": "task",
+  "background": "mechatech:block/forge_wall",
+  "show_toast": true,
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:raw_titanium"
+     }
+    ]
+   }
+  }
+ }
+}

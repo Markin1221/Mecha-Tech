@@ -3,6 +3,7 @@ package com.markin.mechatech.client;
 import com.markin.mechatech.block.entity.PartForgeBlockEntity;
 import com.markin.mechatech.entity.MechaAbilities;
 import com.markin.mechatech.entity.MechaEntity;
+import com.markin.mechatech.entity.Overdrive;
 import com.markin.mechatech.mecha.MechaData;
 import com.markin.mechatech.mecha.MechaPartData;
 
@@ -79,7 +80,7 @@ public final class MechaHud {
 			if (act.isEmpty()) break;
 			icon(g, act, d, rx + 6, y);
 			float cd = (float) m.cooldown(slot) / m.cooldownMax(slot);
-			g.text(font, Component.translatable("hud.mechatech.key." + slot).append(" ").append(Component.translatable("part.mechatech." + act)), rx + 26, y, WHITE, false);
+			g.text(font, font.plainSubstrByWidth(Component.translatable("hud.mechatech.key." + slot).append(" ").append(Component.translatable("part.mechatech." + act)).getString(), pw - 30), rx + 26, y, WHITE, false);
 			int bw = pw - 32;
 			g.fill(rx + 26, y + 10, rx + 26 + bw, y + 13, 0xFF1A2A30);
 			g.fill(rx + 26, y + 10, rx + 26 + Math.round(bw * (1 - cd)), y + 13, cd > 0 ? ORANGE : GREEN);
@@ -106,6 +107,16 @@ public final class MechaHud {
 			int col = p.broken() ? ((int) (age / 5) % 2 == 0 ? RED : 0xFF401818) : p.wear() < 34 ? GREEN : p.wear() < 67 ? ORANGE : RED;
 			g.fill(bx + b[0], by + b[1], bx + b[0] + b[2], by + b[1] + b[3], col);
 		}
+
+		// ===== Overdrive (barra no meio, acima da hotbar) =====
+		int ow = 122, ox = W / 2 - ow / 2, oy = H - 62;
+		boolean on = m.overdrive(), full = m.charge() >= Overdrive.FULL;
+		float f = on ? (float) m.overdriveTicks() / Overdrive.DURATION : (float) m.charge() / Overdrive.FULL;
+		boolean blink = (int) (age / 4) % 2 == 0;
+		g.fill(ox - 1, oy - 1, ox + ow + 1, oy + 5, 0xC0100808);
+		g.fillGradient(ox, oy, ox + Math.round(ow * f), oy + 4, on || full && blink ? 0xFFFFD060 : 0xFFFF5030, 0xFFA01010);
+		for (int i = ox + 12; i < ox + ow; i += 12) g.fill(i, oy, i + 1, oy + 4, 0x70000000);
+		if (full && !on) center(g, font, Component.translatable("hud.mechatech.overdrive_ready", Component.keybind("key.mechatech.overdrive")), W / 2, oy - 11, blink ? 0xFFFFD060 : RED);
 
 		// ===== Alertas =====
 		if (m.energy() <= 0) {

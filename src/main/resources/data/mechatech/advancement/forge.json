@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:alloy",
+ "display": {
+  "icon": {
+   "id": "mechatech:part_forge"
+  },
+  "title": {
+   "translate": "advancements.mechatech.forge.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.forge.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:part_forge"
+     }
+    ]
+   }
+  }
+ }
+}

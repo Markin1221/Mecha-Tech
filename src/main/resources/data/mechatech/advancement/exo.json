@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:alloy",
+ "display": {
+  "icon": {
+   "id": "mechatech:exo_chestplate"
+  },
+  "title": {
+   "translate": "advancements.mechatech.exo.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.exo.description"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:exo_chestplate"
+     }
+    ]
+   }
+  }
+ }
+}

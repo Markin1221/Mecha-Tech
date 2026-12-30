@@ -34,6 +34,8 @@ public class ModCreativeTab {
 				output.accept(ModItems.WRENCH);
 				output.accept(ModItems.DISMANTLE_KEY);
 				output.accept(ModItems.LOCK_MODULE);
+				output.accept(ModItems.ORBITAL_BEACON);
+				output.accept(ModItems.WAR_BEACON);
 				output.accept(ModItems.ENERGY_CELL);
 				output.accept(ModItems.REINFORCED_CORE);
 				output.accept(ModItems.ETHER_CORE);
@@ -75,6 +77,7 @@ public class ModCreativeTab {
 				output.accept(ModItems.TITANIUM_PLATE);
 				output.accept(ModItems.ARMORED_PLATE);
 				output.accept(ModItems.MECHA_SCRAP);
+				output.accept(ModItems.UPGRADE_KIT);
 				output.accept(ModItems.NEODYMIUM_MAGNET);
 				output.accept(ModItems.COATED_COPPER_WIRE);
 				output.accept(ModItems.BASIC_CIRCUIT);

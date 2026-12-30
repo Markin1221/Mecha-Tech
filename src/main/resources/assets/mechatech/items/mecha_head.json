@@ -123,6 +123,30 @@
       }
      ]
     }
+   },
+   {
+    "when": "reaper_head",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/reaper_head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
    }
   ],
   "fallback": {

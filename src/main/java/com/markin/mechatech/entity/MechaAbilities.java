@@ -12,8 +12,12 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import java.util.ArrayDeque;
@@ -21,9 +25,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.markin.mechatech.MechaTech;
+import com.markin.mechatech.ModSounds;
 import com.markin.mechatech.mecha.MechaData;
 import com.markin.mechatech.mecha.MechaLayout;
 import com.markin.mechatech.network.MechaActionPayload;
+import com.markin.mechatech.network.MobFxPayload;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -35,6 +41,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -67,7 +74,13 @@ import net.minecraft.world.phys.Vec3;
 public final class MechaAbilities {
 	private static final Identifier REACH = MechaTech.id("mecha_reach"), REACH_B = MechaTech.id("mecha_reach_block"),
 		DAMAGE = MechaTech.id("mecha_damage"), KNOCK = MechaTech.id("mecha_knockback"), MINE = MechaTech.id("mecha_mining");
+	/** Mechas podem destruir o mundo (tiros, fogo, pisada)? Minerar e serrar não contam: é o jogador quebrando bloco. */
+	private static final GameRule<Boolean> GRIEFING = GameRuleBuilder.forBoolean(true).category(GameRuleCategory.MISC).buildAndRegister(MechaTech.id("mecha_griefing"));
 	private static boolean breaking;
+
+	static boolean griefs(ServerLevel level) {
+		return level.getGameRules().get(GRIEFING) && level.getGameRules().get(GameRules.MOB_GRIEFING);
+	}
 
 	private MechaAbilities() { }
 
@@ -78,6 +91,7 @@ public final class MechaAbilities {
 				int a = payload.action();
 				if (a == MechaActionPayload.DOUBLE_JUMP) ExoArmorHandler.boost(ctx.player(), ExoModule.DOUBLE_JUMP, 40);
 				else if (a == MechaActionPayload.JET) ExoArmorHandler.boost(ctx.player(), ExoModule.MINI_JET, 15);
+				else if (a == MechaActionPayload.OVERDRIVE && ctx.player().getVehicle() instanceof MechaEntity m) m.startOverdrive(ctx.player());
 				else if ((a == 0 || a == 1) && ctx.player().getVehicle() instanceof MechaEntity m) useActive(ctx.player(), m, a);
 			}));
 		// Quem está dentro do mecha não se machuca: o dano vai pro mecha
@@ -85,6 +99,10 @@ public final class MechaAbilities {
 			if (!(e.getVehicle() instanceof MechaEntity m) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
 			if (!source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypes.IN_WALL)) m.hurtServer((ServerLevel) m.level(), source, amount);
 			return false;
+		});
+		// Bater enche a barra do Overdrive (apanhar também: ver MechaEntity.hurtServer)
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
+			if (e instanceof Enemy && source.getEntity() instanceof Player p && p.getVehicle() instanceof MechaEntity m) m.addCharge(taken * 3);
 		});
 		PlayerBlockBreakEvents.BEFORE.register(MechaAbilities::beforeBreak);
 	}
@@ -97,7 +115,7 @@ public final class MechaAbilities {
 		boolean drill = d.has("drill_arm"), saw = d.has("saw_arm");
 		mod(p, Attributes.ENTITY_INTERACTION_RANGE, REACH, reach, AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.BLOCK_INTERACTION_RANGE, REACH_B, reach, AttributeModifier.Operation.ADD_VALUE);
-		mod(p, Attributes.ATTACK_DAMAGE, DAMAGE, d.power() * 0.5 + (fist ? 4 : 0), AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.ATTACK_DAMAGE, DAMAGE, (d.power() * 0.5 + (fist ? 4 : 0) + (d.has("blade_arm") ? 3 : 0)) * (m.overdrive() ? 1.6 : 1), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.ATTACK_KNOCKBACK, KNOCK, fist ? 1.5 : 0.5, AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.BLOCK_BREAK_SPEED, MINE, drill ? 14 : saw ? 9 : 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
@@ -118,7 +136,7 @@ public final class MechaAbilities {
 	// ===== Cabeça (a cada 1 s) =====
 	public static void headScan(ServerPlayer p, MechaEntity m, ServerLevel level) {
 		MechaData d = m.data();
-		if (d.has("sensor_head") || d.has("beast_head") || d.has("colossus_head")) {
+		if (d.has("sensor_head") || d.has("beast_head") || d.has("reaper_head") || d.has("colossus_head")) {
 			p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, false));
 		}
 		if (d.has("thermal_head") || d.has("radar_head") || d.has("colossus_head")) {
@@ -133,7 +151,7 @@ public final class MechaAbilities {
 	}
 
 	// ===== Ativas (1ª: botão direito, 2ª: tecla R) =====
-	private static final List<String> ACTIVE = List.of("cannon_arm", "claw_arm", "shield_arm", "fist_arm", "railgun_arm", "plasma_arm", "builder_arm");
+	private static final List<String> ACTIVE = List.of("cannon_arm", "claw_arm", "shield_arm", "fist_arm", "railgun_arm", "plasma_arm", "builder_arm", "blade_arm", "missile_arm");
 
 	/** Habilidade do slot 0 ou 1 ("" = nenhuma). Dois braços ativos = duas habilidades. */
 	public static String active(MechaData d, int slot) {
@@ -148,16 +166,28 @@ public final class MechaAbilities {
 		ServerLevel level = (ServerLevel) m.level();
 		MechaData d = m.data();
 		MechaLayout l = m.layout();
-		float s = d.scale() / 100f;
+		float s = d.scale() / 100f, boost = m.overdrive() ? 1.6f : 1f;
 		Vec3 look = p.getLookAngle();
 		switch (active(d, slot)) {
 			case "cannon_arm" -> {
 				if (!m.useEnergy(600)) return;
 				Vec3 from = m.position().add(0, l.armY_L, 0).add(look.scale(m.getBbWidth() * 0.7 + 1.2));
-				LargeFireball fb = new LargeFireball(level, p, look.scale(1.6), s >= 1.1f ? 2 : 1);
+				int blast = s >= 1.1f ? 2 : 1;
+				LargeFireball fb = new LargeFireball(level, p, look.scale(1.6), blast) {
+					@Override
+					protected void onHit(HitResult hit) {
+						if (griefs(level)) {
+							super.onHit(hit);
+							return;
+						}
+						if (hit instanceof EntityHitResult e) onHitEntity(e);
+						level.explode(this, getX(), getY(), getZ(), blast, false, Level.ExplosionInteraction.NONE);
+						discard();
+					}
+				};
 				fb.setPos(from);
 				level.addFreshEntity(fb);
-				level.playSound(null, m.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
+				level.playSound(null, m.blockPosition(), ModSounds.CANNON, SoundSource.PLAYERS, 2f, 1f);
 				m.setCooldown(slot, 30);
 			}
 			case "claw_arm" -> {
@@ -171,13 +201,13 @@ public final class MechaAbilities {
 					e.setDeltaMovement(c.subtract(e.position()).normalize().scale(0.8).add(0, 0.25, 0));
 					e.hurtMarked = true;
 				}
-				level.playSound(null, m.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2f, 0.6f);
+				level.playSound(null, m.blockPosition(), ModSounds.CLAW, SoundSource.PLAYERS, 1.2f, 1f);
 				m.setCooldown(slot, 25);
 			}
 			case "shield_arm" -> {
 				if (!m.useEnergy(300)) return;
 				m.setShield(80);
-				level.playSound(null, m.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.4f);
+				level.playSound(null, m.blockPosition(), ModSounds.SHIELD, SoundSource.PLAYERS, 1f, 1f);
 				m.setCooldown(slot, 160);
 			}
 			case "fist_arm" -> {
@@ -195,13 +225,25 @@ public final class MechaAbilities {
 			}
 			case "railgun_arm" -> {
 				if (!m.useEnergy(2500)) return;
-				rail(level, p, p.getEyePosition().add(look.scale(m.getBbWidth() * 0.6)), look, 26 + d.power());
+				rail(level, p, p.getEyePosition().add(look.scale(m.getBbWidth() * 0.6)), look, (26 + d.power()) * boost);
 				m.setCooldown(slot, 60);
 			}
 			case "plasma_arm" -> {
 				if (!m.useEnergy(450)) return;
 				plasma(level, p, p.getEyePosition().add(look.scale(m.getBbWidth() * 0.7 + 1)), look);
 				m.setCooldown(slot, 18);
+			}
+			case "blade_arm" -> {
+				if (!m.useEnergy(300)) return;
+				Overdrive.push(m, new Vec3(look.x * 2.6, 0.25, look.z * 2.6));
+				MobFxPayload.send(m, MobFxPayload.DASH, 6, 0, look);
+				Overdrive.slash(level, p, m, look, 6.5 + 3 * s, (8 + d.power() * 0.7f) * boost);
+				m.setCooldown(slot, 24);
+			}
+			case "missile_arm" -> {
+				if (!m.useEnergy(900)) return;
+				missiles(level, p, m, look, 6, (5 + d.power() * 0.15f) * boost, targets(level, p, 48, 0.55));
+				m.setCooldown(slot, 90);
 			}
 			case "builder_arm" -> {
 				if (!build(level, p, m)) return;
@@ -212,8 +254,36 @@ public final class MechaAbilities {
 		m.playAction();
 	}
 
+	/** Dano que ignora o intervalo de invencibilidade (golpes em sequência contam todos). */
+	static void hit(ServerLevel level, LivingEntity by, LivingEntity e, float damage) {
+		e.invulnerableTime = 0;
+		e.hurtServer(level, by instanceof Player pl ? level.damageSources().playerAttack(pl) : level.damageSources().mobAttack(by), damage);
+	}
+
+	/** Inimigos na mira, do mais perto pro mais longe. cone = cosseno mínimo com o olhar (-1 = em volta). */
+	static List<LivingEntity> targets(ServerLevel level, LivingEntity p, double range, double cone) {
+		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+		List<LivingEntity> t = new java.util.ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), e -> e instanceof Enemy && e.isAlive()
+			&& e.distanceTo(p) <= range && e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look) >= cone && p.hasLineOfSight(e)));
+		t.sort(java.util.Comparator.comparingDouble(p::distanceToSqr));
+		return t;
+	}
+
+	/** Salva de mísseis abrindo em leque pra cima; cada um persegue um alvo da lista. */
+	static void missiles(ServerLevel level, LivingEntity shooter, LivingEntity body, Vec3 dir, int count, float damage, List<? extends LivingEntity> targets) {
+		Vec3 from = body.position().add(0, body.getBbHeight() * 0.85, 0);
+		for (int i = 0; i < count; i++) {
+			Vec3 d = dir.add((level.getRandom().nextDouble() - 0.5) * 1.1, 0.45 + level.getRandom().nextDouble() * 0.6, (level.getRandom().nextDouble() - 0.5) * 1.1);
+			MissileEntity.launch(level, shooter, targets.isEmpty() ? null : targets.get(i % targets.size()), from.add(d.normalize().scale(body.getBbWidth() * 0.5)), d, damage);
+		}
+	}
+
 	/** Canhão eletromagnético: raio instantâneo que atravessa tudo até bater num bloco. */
 	public static void rail(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir, float damage) {
+		rail(level, shooter, from, dir, damage, ModSounds.RAILGUN);
+	}
+
+	static void rail(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir, float damage, SoundEvent sound) {
 		Vec3 end = level.clip(new ClipContext(from, from.add(dir.scale(64)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getLocation();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(1.5),
 			e -> e != shooter && e != shooter.getVehicle() && e.getVehicle() != shooter && e.getBoundingBox().inflate(0.4).clip(from, end).isPresent())) {
@@ -224,17 +294,26 @@ public final class MechaAbilities {
 			level.sendParticles(ParticleTypes.END_ROD, true, true, q.x, q.y, q.z, 1, 0, 0, 0, 0);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION, end.x, end.y, end.z, 2, 0.2, 0.2, 0.2, 0);
-		level.playSound(null, BlockPos.containing(from), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.8f, 1.8f);
+		level.playSound(null, BlockPos.containing(from), sound, shooter.getSoundSource(), 2f, 1f);
 	}
 
 	/** Plasma: 3 bolas de fogo em leque. */
 	public static void plasma(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir) {
 		for (int i = -1; i <= 1; i++) {
-			SmallFireball f = new SmallFireball(level, shooter, dir.yRot(i * 0.12f).scale(1.4));
-			f.setPos(from);
-			level.addFreshEntity(f);
+			fireball(level, shooter, from, dir.yRot(i * 0.12f).scale(1.4));
 		}
-		level.playSound(null, BlockPos.containing(from), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 0.7f);
+		level.playSound(null, BlockPos.containing(from), ModSounds.PLASMA, shooter.getSoundSource(), 1.5f, 1f);
+	}
+
+	public static void fireball(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir) {
+		SmallFireball f = new SmallFireball(level, shooter, dir) {
+			@Override
+			protected void onHitBlock(BlockHitResult hit) {
+				if (griefs(level)) super.onHitBlock(hit); // é aqui que o jogo põe fogo no bloco
+			}
+		};
+		f.setPos(from);
+		level.addFreshEntity(f);
 	}
 
 	/** Construtor: põe uma parede/piso 3x3 com o bloco da mão. */
@@ -266,8 +345,12 @@ public final class MechaAbilities {
 
 	/** Onda de choque no chão (pisada de mecha grande e do Colosso). */
 	public static void shockwave(ServerLevel level, LivingEntity from, double radius, float damage) {
+		shockwave(level, from, radius, damage, e -> true);
+	}
+
+	static void shockwave(ServerLevel level, LivingEntity from, double radius, float damage, java.util.function.Predicate<LivingEntity> who) {
 		LivingEntity pilot = from.getControllingPassenger();
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(radius, 1, radius), e -> e != from && e != pilot && e.getVehicle() != from)) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(radius, 1, radius), e -> e != from && e != pilot && e.getVehicle() != from && who.test(e))) {
 			e.hurtServer(level, pilot instanceof Player pl ? level.damageSources().playerAttack(pl) : level.damageSources().mobAttack(from), damage);
 			Vec3 push = e.position().subtract(from.position()).normalize();
 			e.setDeltaMovement(push.x, 0.5, push.z);
@@ -277,9 +360,9 @@ public final class MechaAbilities {
 		level.playSound(null, from.blockPosition(), SoundEvents.MACE_SMASH_GROUND_HEAVY, from.getSoundSource(), 1.2f, 0.7f);
 	}
 
-	/** Mecha grande andando amassa folhas e plantas (desliga com a gamerule mob_griefing). */
+	/** Mecha grande andando amassa folhas e plantas (desliga com a gamerule mechatech:mecha_griefing). */
 	public static void trample(ServerLevel level, LivingEntity e) {
-		if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) return;
+		if (!griefs(level)) return;
 		AABB box = e.getBoundingBox().inflate(0.4, 0, 0.4);
 		for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY + 0.1, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
 			BlockState s = level.getBlockState(q);
@@ -321,6 +404,7 @@ public final class MechaAbilities {
 			} finally {
 				breaking = false;
 			}
+			level.playSound(null, pos, ModSounds.DRILL, SoundSource.PLAYERS, 0.7f, 0.9f + level.getRandom().nextFloat() * 0.2f);
 			return false;
 		}
 		return true;
@@ -361,6 +445,6 @@ public final class MechaAbilities {
 		} finally {
 			breaking = false;
 		}
-		if (count > 1) level.playSound(null, start, SoundEvents.AXE_STRIP, SoundSource.PLAYERS, 1f, 0.6f);
+		if (count > 1) level.playSound(null, start, ModSounds.SAW, SoundSource.PLAYERS, 1f, 1f);
 	}
 }

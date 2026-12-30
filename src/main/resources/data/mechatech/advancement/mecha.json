@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:forge",
+ "display": {
+  "icon": {
+   "id": "mechatech:mecha_assembler_3"
+  },
+  "title": {
+   "translate": "advancements.mechatech.mecha.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.mecha.description"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:mecha"
+     }
+    ]
+   }
+  }
+ }
+}

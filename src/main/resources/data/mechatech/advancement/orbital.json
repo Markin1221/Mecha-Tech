@@ -1,0 +1,27 @@
+{
+ "parent": "mechatech:pilot",
+ "display": {
+  "icon": {
+   "id": "mechatech:orbital_beacon"
+  },
+  "title": {
+   "translate": "advancements.mechatech.orbital.title"
+  },
+  "description": {
+   "translate": "advancements.mechatech.orbital.description"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "mechatech:orbital_beacon"
+     }
+    ]
+   }
+  }
+ }
+}

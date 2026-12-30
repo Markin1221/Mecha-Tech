@@ -7,4 +7,6 @@ public interface MechaLike {
 	MechaData data();
 	MechaAnim anim();
 	default int shield() { return 0; }
+	/** Luzes acesas em vermelho (Overdrive, fúria de chefe, pavio do Rastejador). */
+	default boolean overdrive() { return false; }
 }
