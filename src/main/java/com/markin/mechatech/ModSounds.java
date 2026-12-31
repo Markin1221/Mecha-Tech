@@ -36,7 +36,12 @@ public final class ModSounds {
 		HIT_CRIT = register("hit_crit"),
 		CHARGE = register("charge"),
 		SLAM = register("slam"),
-		BLAST = register("blast");
+		BLAST = register("blast"),
+		PLASMA_CHARGE = register("plasma_charge"),
+		PLASMA_FIRE = register("plasma_fire"),
+		PLASMA_BIG = register("plasma_big"),
+		PLASMA_HIT = register("plasma_hit"),
+		ROAR = register("roar");
 
 	private ModSounds() { }
 

@@ -38,6 +38,8 @@ public class ModEntities {
 
 	public static final EntityType<MissileEntity> MISSILE = register("missile",
 		EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC).sized(0.35f, 0.35f).clientTrackingRange(8).updateInterval(2).fireImmune().noLootTable());
+	public static final EntityType<PlasmaEntity> PLASMA = register("plasma",
+		EntityType.Builder.<PlasmaEntity>of(PlasmaEntity::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(10).fireImmune().noLootTable());
 	public static final EntityType<InvasionEntity> INVASION = register("invasion",
 		EntityType.Builder.<InvasionEntity>of(InvasionEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(10).fireImmune().noLootTable());
 

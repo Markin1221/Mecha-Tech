@@ -1,5 +1,7 @@
 package com.markin.mechatech.entity;
 
+import com.markin.mechatech.items.ModItems;
+import com.markin.mechatech.network.DismantlePayload;
 import java.util.List;
 
 import com.markin.mechatech.exo.ExoArmorHandler;
@@ -92,8 +94,15 @@ public final class MechaAbilities {
 				if (a == MechaActionPayload.DOUBLE_JUMP) ExoArmorHandler.boost(ctx.player(), ExoModule.DOUBLE_JUMP, 40);
 				else if (a == MechaActionPayload.JET) ExoArmorHandler.boost(ctx.player(), ExoModule.MINI_JET, 15);
 				else if (a == MechaActionPayload.OVERDRIVE && ctx.player().getVehicle() instanceof MechaEntity m) m.startOverdrive(ctx.player());
+				else if ((a == MechaActionPayload.RELEASE || a == MechaActionPayload.RELEASE + 1) && ctx.player().getVehicle() instanceof MechaEntity m) m.releasePlasma(a - MechaActionPayload.RELEASE);
 				else if ((a == 0 || a == 1) && ctx.player().getVehicle() instanceof MechaEntity m) useActive(ctx.player(), m, a);
 			}));
+		PayloadTypeRegistry.serverboundPlay().register(DismantlePayload.TYPE, DismantlePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DismantlePayload.TYPE, (msg, ctx) -> ctx.server().execute(() -> {
+			ServerPlayer p = ctx.player();
+			if (p.isAlive() && !p.isSpectator() && p.isHolding(ModItems.DISMANTLE_KEY) && p.level().getEntity(msg.wreck()) instanceof MechaWreck w && w.distanceTo(p) < 9 + w.data().scale() / 50f)
+				w.work(p, msg.part(), msg.action(), msg.value());
+		}));
 		// Quem está dentro do mecha não se machuca: o dano vai pro mecha
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
 			if (!(e.getVehicle() instanceof MechaEntity m) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
@@ -171,9 +180,9 @@ public final class MechaAbilities {
 		switch (active(d, slot)) {
 			case "cannon_arm" -> {
 				if (!m.useEnergy(600)) return;
-				Vec3 from = m.position().add(0, l.armY_L, 0).add(look.scale(m.getBbWidth() * 0.7 + 1.2));
+				Vec3 from = muzzle(level, m, side(d, slot), look), shot = aim(p, m).subtract(from).normalize();
 				int blast = s >= 1.1f ? 2 : 1;
-				LargeFireball fb = new LargeFireball(level, p, look.scale(1.6), blast) {
+				LargeFireball fb = new LargeFireball(level, p, shot.scale(1.6), blast) {
 					@Override
 					protected void onHit(HitResult hit) {
 						if (griefs(level)) {
@@ -202,6 +211,7 @@ public final class MechaAbilities {
 					e.hurtMarked = true;
 				}
 				level.playSound(null, m.blockPosition(), ModSounds.CLAW, SoundSource.PLAYERS, 1.2f, 1f);
+				MobFxPayload.send(m, MobFxPayload.ANIM, 2, MechaRig.GRAB, MobFxPayload.side(side(d, slot)));
 				m.setCooldown(slot, 25);
 			}
 			case "shield_arm" -> {
@@ -225,13 +235,14 @@ public final class MechaAbilities {
 			}
 			case "railgun_arm" -> {
 				if (!m.useEnergy(2500)) return;
-				rail(level, p, p.getEyePosition().add(look.scale(m.getBbWidth() * 0.6)), look, (26 + d.power()) * boost);
+				Vec3 from = muzzle(level, m, side(d, slot), look);
+				rail(level, p, from, aim(p, m).subtract(from).normalize(), (26 + d.power()) * boost);
 				m.setCooldown(slot, 60);
 			}
 			case "plasma_arm" -> {
-				if (!m.useEnergy(450)) return;
-				plasma(level, p, p.getEyePosition().add(look.scale(m.getBbWidth() * 0.7 + 1)), look);
-				m.setCooldown(slot, 18);
+				// Só começa a carregar; o tiro sai quando soltar o botão
+				if (m.energy() >= 450 || m.overdrive() || p.isCreative()) m.startPlasma(slot);
+				return;
 			}
 			case "blade_arm" -> {
 				if (!m.useEnergy(300)) return;
@@ -251,6 +262,8 @@ public final class MechaAbilities {
 			}
 			default -> { return; }
 		}
+		String arm = active(d, slot);
+		if (!arm.equals("claw_arm")) MobFxPayload.send(m, MobFxPayload.ANIM, 2, MechaRig.gun(arm) ? MechaRig.SHOT : MechaRig.SKILL, MobFxPayload.side(side(d, slot)));
 		m.playAction();
 	}
 
@@ -271,10 +284,12 @@ public final class MechaAbilities {
 
 	/** Salva de mísseis abrindo em leque pra cima; cada um persegue um alvo da lista. */
 	static void missiles(ServerLevel level, LivingEntity shooter, LivingEntity body, Vec3 dir, int count, float damage, List<? extends LivingEntity> targets) {
-		Vec3 from = body.position().add(0, body.getBbHeight() * 0.85, 0);
+		MechaData d0 = body instanceof MechaLike k ? k.data() : MechaData.EMPTY;
+		boolean left = d0.armLeft().variant().equals("missile_arm"), right = d0.armRight().variant().equals("missile_arm");
+		Vec3 top = body.position().add(0, body.getBbHeight() * 0.85, 0);
 		for (int i = 0; i < count; i++) {
 			Vec3 d = dir.add((level.getRandom().nextDouble() - 0.5) * 1.1, 0.45 + level.getRandom().nextDouble() * 0.6, (level.getRandom().nextDouble() - 0.5) * 1.1);
-			MissileEntity.launch(level, shooter, targets.isEmpty() ? null : targets.get(i % targets.size()), from.add(d.normalize().scale(body.getBbWidth() * 0.5)), d, damage);
+			MissileEntity.launch(level, shooter, targets.isEmpty() ? null : targets.get(i % targets.size()), left || right ? MechaRig.muzzle(body, ((MechaLike) body).layout(), left && (!right || i % 2 == 0) ? 0 : 1, dir) : top.add(d.normalize().scale(body.getBbWidth() * 0.5)), d, damage); // com casulo, saem dele
 		}
 	}
 
@@ -297,12 +312,53 @@ public final class MechaAbilities {
 		level.playSound(null, BlockPos.containing(from), sound, shooter.getSoundSource(), 2f, 1f);
 	}
 
-	/** Plasma: 3 bolas de fogo em leque. */
-	public static void plasma(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir) {
-		for (int i = -1; i <= 1; i++) {
-			fireball(level, shooter, from, dir.yRot(i * 0.12f).scale(1.4));
+	/** Braço da habilidade do slot: 0 esquerdo, 1 direito. */
+	static int side(MechaData d, int slot) {
+		return ACTIVE.contains(d.armLeft().variant()) && !d.armLeft().broken() && slot == 0 ? 0 : 1;
+	}
+
+	/** Piloto soltou o botão. Tiro normal: 450 EM. Carregado: até 1500 EM e recarga mais longa. */
+	static void firePlasma(ServerLevel level, ServerPlayer p, MechaEntity m, int slot, float charge) {
+		if (charge > 0 && !m.overdrive() && !p.isCreative()) charge = Math.min(charge, (m.energy() - 450) / 1050f);
+		if (charge < 0.4f) charge = 0; // sem energia pro carregado sai o normal
+		if (!m.useEnergy(450 + Math.round(1050 * charge))) {
+			MobFxPayload.send(m, MobFxPayload.ANIM, 1, MechaRig.NONE, Vec3.ZERO);
+			return;
 		}
-		level.playSound(null, BlockPos.containing(from), ModSounds.PLASMA, shooter.getSoundSource(), 1.5f, 1f);
+		plasma(level, p, m, side(m.data(), slot), aim(p, m), charge);
+		m.setCooldown(slot, 18 + Math.round(22 * charge));
+		m.playAction();
+	}
+
+	/** Ponto onde a mira do piloto bate. */
+	private static Vec3 aim(ServerPlayer p, MechaEntity m) {
+		Vec3 eye = p.getEyePosition(), far = eye.add(p.getLookAngle().scale(64));
+		HitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, far, new AABB(eye, far).inflate(1), e -> e != m && e.isPickable() && !e.isSpectator(), 64 * 64);
+		BlockHitResult wall = p.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+		if (hit == null || wall.getLocation().distanceToSqr(eye) < hit.getLocation().distanceToSqr(eye)) hit = wall;
+		return hit.getLocation();
+	}
+
+	/** Ponta do cano; encostado na parede, recua pra o tiro não nascer do outro lado. */
+	static <T extends LivingEntity & MechaLike> Vec3 muzzle(ServerLevel level, T body, int side, Vec3 look) {
+		Vec3 from = MechaRig.muzzle(body, body.layout(), side, look);
+		return level.clip(new ClipContext(new Vec3(body.getX(), from.y, body.getZ()), from, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getLocation();
+	}
+
+	/**
+	 * Tiro de plasma saindo da ponta do cano. charge 0 = 3 bolas em leque (dano 5 cada, igual sempre foi);
+	 * 0,4 a 1 = uma bola grande: dano 9,6 a 24, explosão de 1,6 a 4 blocos com até metade do dano.
+	 */
+	static <T extends LivingEntity & MechaLike> void plasma(ServerLevel level, LivingEntity shooter, T body, int side, Vec3 target, float charge) {
+		Vec3 look = target.subtract(shooter.getEyePosition()).normalize(), from = muzzle(level, body, side, look);
+		Vec3 dir = target.distanceTo(from) < 1.5 ? look : target.subtract(from).normalize();
+		int color = body instanceof HostileMecha h && h.overdrive() ? h.kind().rage : body.data().extra().light();
+		if (color < 0) color = 0x6FF0E0;
+		float size = 0.13f + 0.09f * body.data().scale() / 100f;
+		double speed = shooter instanceof Player ? 1.4 : 0.85;
+		if (charge > 0) PlasmaEntity.launch(level, shooter, from, dir.scale(speed * 1.25), color, size * (1.4f + 1.3f * charge), 24 * charge, 4 * charge);
+		else for (int i = -1; i <= 1; i++) PlasmaEntity.launch(level, shooter, from, dir.yRot(i * 0.12f).scale(speed), color, size, 5, 0);
+		MobFxPayload.send(body, MobFxPayload.PLASMA, side, charge, dir);
 	}
 
 	public static void fireball(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir) {

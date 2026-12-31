@@ -44,7 +44,10 @@ public final class HitFx {
 		particle(ModParticles.HIT_RING, Style.RING, 2f, 9);
 		particle(ModParticles.SLASH, Style.SLASH, 2f, 6);
 		particle(ModParticles.GROUND_CRACK, Style.GROUND, 2f, 60);
+		particle(ModParticles.SCORCH, Style.SCORCH, 1.5f, 120);
 		MobFx.register();
+		PlasmaFx.register();
+		ColossalFx.register();
 		ClientPlayNetworking.registerGlobalReceiver(HitFxPayload.TYPE, (msg, ctx) -> play(msg));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			budget = MAX_PER_TICK * FxConfig.INSTANCE.particles / 100;
@@ -54,7 +57,9 @@ public final class HitFx {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(ClientCommands.literal("mechafx")
 			.then(option("shake", v -> FxConfig.INSTANCE.shake = v))
 			.then(option("flash", v -> FxConfig.INSTANCE.flash = v))
-			.then(option("particles", v -> FxConfig.INSTANCE.particles = v))));
+			.then(option("particles", v -> FxConfig.INSTANCE.particles = v))
+			.then(option("camera", v -> FxConfig.INSTANCE.camera = v))
+			.then(option("horizon", v -> FxConfig.INSTANCE.horizon = v > 0))));
 	}
 
 	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> option(String name, java.util.function.IntConsumer set) {
@@ -71,7 +76,7 @@ public final class HitFx {
 		ParticleProviderRegistry.getInstance().register(type, sprites -> {
 			SPRITES.put(style, sprites);
 			return (o, level, x, y, z, vx, vy, vz, random) -> new FxParticle(level, new Vec3(x, y, z),
-				(style == Style.RING || style == Style.GROUND) && vx == 0 && vy == 0 && vz == 0 ? new Vec3(0, 1, 0) : new Vec3(vx, vy, vz), sprites.get(random), style, size, life, 0xFFFFFF);
+				(style == Style.RING || style == Style.GROUND || style == Style.SCORCH) && vx == 0 && vy == 0 && vz == 0 ? new Vec3(0, 1, 0) : new Vec3(vx, vy, vz), sprites.get(random), style, size, life, 0xFFFFFF);
 		});
 	}
 
@@ -153,6 +158,9 @@ public final class HitFx {
 	}
 
 	// ===== Tremor de câmera =====
+	/** Solavanco pequeno na mão (desmonte). */
+	public static void jolt(float amount) { shake(amount); }
+
 	static void shake(float amount) {
 		trauma = Math.min(1.2f, Math.max(trauma, amount));
 	}

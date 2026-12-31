@@ -1,5 +1,9 @@
 package com.markin.mechatech.entity;
 
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
+import com.markin.mechatech.network.MobFxPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -74,11 +78,22 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	private MechaData cached;
 	private String cachedKey = null;
+	private int cachedEnergy;
 	private MechaLayout layout;
 	public final SimpleContainer storage = new SimpleContainer(27);
 
 	// ===== Animação (só no cliente) =====
 	private final MechaAnim anim = new MechaAnim();
+	private final AnimatableInstanceCache geo = GeckoLibUtil.createInstanceCache(this);
+
+	@Override public AnimatableInstanceCache getAnimatableInstanceCache() { return geo; }
+	@Override public void registerControllers(AnimatableManager.ControllerRegistrar c) { MechaRig.register(c); }
+
+	// ===== Plasma: carrega enquanto segura o botão =====
+	public static final int PLASMA_TAP = 4, PLASMA_MIN = 10, PLASMA_FULL = 30, PLASMA_MAX = 100;
+	/** Habilidade carregando (-1 = nenhuma), há quantos ticks e se já soltou o botão. */
+	private int plasmaSlot = -1, plasmaTicks;
+	private boolean plasmaReleased;
 
 	public MechaEntity(EntityType<? extends MechaEntity> type, Level level) {
 		super(type, level);
@@ -116,10 +131,16 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 		String key = entityData.get(PARTS);
 		if (cached == null || !key.equals(cachedKey)) {
 			cached = MechaData.decode(key, 0);
+			cachedEnergy = 0;
 			cachedKey = key;
 			layout = new MechaLayout(cached);
 		}
-		return cached.withEnergy(energy());
+		int e = energy();
+		if (e != cachedEnergy) {
+			cached = cached.withEnergy(e);
+			cachedEnergy = e;
+		}
+		return cached;
 	}
 
 	public MechaLayout layout() {
@@ -151,10 +172,35 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 		getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(OVERDRIVE_SPEED, 0.4,
 			net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		Overdrive.start(sl, this, p);
+		MobFxPayload.send(this, MobFxPayload.ANIM, layout().frame == MechaLayout.Frame.BEAST ? 10 : 3, MechaRig.ROAR, MobFxPayload.side(1));
 	}
 
 	void setMeteor(float damage) { meteor = damage; meteorTicks = 0; }
 	void setBarrage(int ticks) { barrage = ticks; }
+
+	void startPlasma(int slot) {
+		if (plasmaSlot >= 0) return;
+		plasmaSlot = slot;
+		plasmaTicks = 0;
+		plasmaReleased = false;
+		MobFxPayload.send(this, MobFxPayload.WINDUP, PLASMA_FULL, MechaRig.PLASMA, MobFxPayload.side(MechaAbilities.side(data(), slot)));
+	}
+
+	void releasePlasma(int slot) { if (slot == plasmaSlot) plasmaReleased = true; }
+
+	private void tickPlasma(ServerLevel sl) {
+		if (plasmaSlot < 0) return;
+		int slot = plasmaSlot;
+		if (!(getFirstPassenger() instanceof ServerPlayer p) || !MechaAbilities.active(data(), slot).equals("plasma_arm")) {
+			plasmaSlot = -1;
+			MobFxPayload.send(this, MobFxPayload.ANIM, 1, MechaRig.NONE, Vec3.ZERO);
+			return;
+		}
+		// Toque rápido = tiro normal; depois de 0,5 s segurando vira carregado, no máximo aos 1,5 s. Em 5 s escapa sozinho
+		if (++plasmaTicks < PLASMA_TAP || !plasmaReleased && plasmaTicks < PLASMA_MAX) return;
+		plasmaSlot = -1;
+		MechaAbilities.firePlasma(sl, p, this, slot, plasmaTicks < PLASMA_MIN ? 0 : 0.4f + 0.6f * Mth.clamp((plasmaTicks - PLASMA_MIN) / (float) (PLASMA_FULL - PLASMA_MIN), 0, 1));
+	}
 
 	private void tickOverdrive(ServerLevel sl) {
 		int od = overdriveTicks();
@@ -215,7 +261,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 			setDeltaMovement(Vec3.ZERO);
 			sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
 			sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, getX(), getY() + 0.3, getZ(), 60, 2.5, 0.3, 2.5, 0.03);
-			MechaAbilities.shockwave(sl, this, 5 + data().height(), 24, e -> e instanceof net.minecraft.world.entity.monster.Enemy);
+			MechaAbilities.shockwave(sl, this, 5 + layout().height, 24, e -> e instanceof net.minecraft.world.entity.monster.Enemy);
 			sl.playSound(null, blockPosition(), ModSounds.ORBITAL, SoundSource.NEUTRAL, 3f, 1f);
 		}
 		return true;
@@ -489,6 +535,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 		ServerLevel sl = (ServerLevel) level();
 		if (tickOrbit(sl)) return;
 		tickOverdrive(sl);
+		tickPlasma(sl);
 		int fast = overdrive() ? 2 : 1;
 		if (cooldown(0) > 0) entityData.set(COOLDOWN, Math.max(0, cooldown(0) - fast));
 		if (cooldown(1) > 0) entityData.set(COOLDOWN_B, Math.max(0, cooldown(1) - fast));
@@ -510,7 +557,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	}
 
 	private void clientAnim() {
-		anim.tick(this, data().height(), entityData.get(ACTION));
+		anim.tick(this, layout().height, entityData.get(ACTION));
 		float w = getBbWidth();
 		if (inOrbit()) for (int i = 0; i < 10; i++) {
 			level().addAlwaysVisibleParticle(i % 3 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.FLAME, true, getX() + (random.nextFloat() - 0.5) * w,
@@ -534,6 +581,12 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	}
 
 	// ===== Dano / morte =====
+	@Override
+	protected void tickDeath() {
+		if (deathTime == 18 && !level().isClientSide()) MobFxPayload.send(this, MobFxPayload.BLAST, 0, 1.2 + layout().height * 0.6, Vec3.ZERO);
+		super.tickDeath();
+	}
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		if (inOrbit() || source.getEntity() != null && hasPassenger(source.getEntity())) return false;
@@ -562,7 +615,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 	public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
 		if (distance > 3 && level() instanceof ServerLevel sl) {
 			sl.playSound(null, blockPosition(), ModSounds.STEP, SoundSource.NEUTRAL, 1.5f, pitch() * 0.7f);
-			if (data().scale() >= 150) MechaAbilities.shockwave(sl, this, data().height() * 0.7, 6 + data().power() * 0.4f);
+			if (data().scale() >= 150) MechaAbilities.shockwave(sl, this, layout().height * 0.7, 6 + data().power() * 0.4f);
 		}
 		return super.causeFallDamage(distance, multiplier * 0.25f, source);
 	}
@@ -579,6 +632,7 @@ public class MechaEntity extends LivingEntity implements MechaLike {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
+		if (MechaRig.steps(layout())) return; // o som vem do pé encostando no chão
 		playSound(layout().frame == MechaLayout.Frame.TANK ? ModSounds.TREADS : ModSounds.STEP, 0.7f, pitch());
 	}
 

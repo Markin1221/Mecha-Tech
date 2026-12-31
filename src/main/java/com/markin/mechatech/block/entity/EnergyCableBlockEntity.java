@@ -22,6 +22,7 @@ import team.reborn.energy.api.base.SimpleEnergyStorage;
 public class EnergyCableBlockEntity extends BlockEntity {
 	public static final int BUFFER = 1000;
 	public static final int RATE = 128;
+	private static final Direction[] DIRS = Direction.values();
 
 	public final SimpleEnergyStorage energy = new SimpleEnergyStorage(BUFFER, RATE, RATE) {
 		@Override
@@ -39,18 +40,24 @@ public class EnergyCableBlockEntity extends BlockEntity {
 	public static void tick(Level level, BlockPos pos, BlockState state, EnergyCableBlockEntity be) {
 		if (be.energy.amount <= 0 || !(level instanceof ServerLevel sl)) return;
 
-		for (Direction dir : Direction.values()) {
+		boolean moved = false;
+		for (Direction dir : DIRS) {
 			if (be.energy.amount <= 0) break;
-			EnergyStorage target = be.neighbors.find(sl, pos, dir);
-			if (target == null || !target.supportsInsertion()) continue;
 			if (be.neighbors.blockEntity(sl, pos, dir) instanceof EnergyCableBlockEntity other) {
-				// Equilibra com o cabo vizinho (a energia escorre do cheio pro vazio)
-				long diff = be.energy.amount - other.energy.amount;
-				if (diff > 1) EnergyStorageUtil.move(be.energy, other.energy, Math.min(diff / 2, RATE), null);
+				// Equilibra com o cabo vizinho (a energia escorre do cheio pro vazio).
+				// Entre cabos nossos é só conta: a transação da API pesava em redes grandes
+				long n = Math.min((be.energy.amount - other.energy.amount) / 2, RATE);
+				if (n <= 0) continue;
+				be.energy.amount -= n;
+				other.energy.amount += n;
+				other.setChanged();
+				moved = true;
 			} else {
-				EnergyStorageUtil.move(be.energy, target, RATE, null);
+				EnergyStorage target = be.neighbors.find(sl, pos, dir);
+				if (target != null && target.supportsInsertion()) EnergyStorageUtil.move(be.energy, target, RATE, null);
 			}
 		}
+		if (moved) be.setChanged();
 	}
 
 	@Override

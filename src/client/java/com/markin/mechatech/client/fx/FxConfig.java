@@ -18,6 +18,9 @@ public final class FxConfig {
 	public static FxConfig INSTANCE = load();
 
 	public int shake = 100, flash = 100, particles = 100;
+	/** Colossal: quanto a câmera acompanha o membro do piloto (0 = quase parada) e se o horizonte fica sempre reto. */
+	public int camera = 100;
+	public boolean horizon;
 
 	private static FxConfig load() {
 		FxConfig c = null;
@@ -38,6 +41,7 @@ public final class FxConfig {
 		shake = Math.clamp(shake, 0, 200);
 		flash = Math.clamp(flash, 0, 200);
 		particles = Math.clamp(particles, 0, 200);
+		camera = Math.clamp(camera, 0, 100);
 	}
 
 	public void save() {

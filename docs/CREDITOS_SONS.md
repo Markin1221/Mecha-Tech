@@ -4,4 +4,4 @@ Os sons em `src/main/resources/assets/mechatech/sounds` são misturas de gravaç
 
 - **Kenney** (kenney.nl): Sci-Fi Sounds e Impact Sounds. Motor, jato, explosões, campo de força, impactos.
 - **Warfork** (Team Forbidden): armas elétricas, plasma, foguete, portas e elevador.
-- Pacotes CC0 da coleção [CC0-Public-Domain-Sounds](https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds): canhões, metal, martelo, madeira, máquinas e catraca.
+- Pacotes CC0 da coleção [CC0-Public-Domain-Sounds](https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds): canhões, metal, martelo, madeira, máquinas, catraca e os rugidos de criatura do Infernal.

@@ -237,5 +237,37 @@
    "mechatech:weld1",
    "mechatech:weld2"
   ]
+ },
+ "plasma_charge": {
+  "subtitle": "subtitles.mechatech.plasma_charge",
+  "sounds": [
+   "mechatech:plasma_charge"
+  ]
+ },
+ "plasma_fire": {
+  "subtitle": "subtitles.mechatech.plasma_fire",
+  "sounds": [
+   "mechatech:plasma_fire1",
+   "mechatech:plasma_fire2"
+  ]
+ },
+ "plasma_big": {
+  "subtitle": "subtitles.mechatech.plasma_big",
+  "sounds": [
+   "mechatech:plasma_big"
+  ]
+ },
+ "plasma_hit": {
+  "subtitle": "subtitles.mechatech.plasma_hit",
+  "sounds": [
+   "mechatech:plasma_hit1",
+   "mechatech:plasma_hit2"
+  ]
+ },
+ "roar": {
+  "subtitle": "subtitles.mechatech.roar",
+  "sounds": [
+   "mechatech:roar"
+  ]
  }
 }

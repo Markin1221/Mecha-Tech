@@ -93,6 +93,7 @@ public class MechaAssemblerRenderer implements BlockEntityRenderer<MechaAssemble
 		pose.translate(0, 0, s.back); // fera: centraliza o corpo comprido
 		MechaPose.Anim a = new MechaPose.Anim();
 		a.age = s.time;
+		a.view = PartMesh.View.of(camera);
 		MechaPose.submit(s.parts, pose, collector, 0xF000F0, a, s.shown, s.installing, s.size * 0.55f / s.fit);
 		pose.popPose();
 	}

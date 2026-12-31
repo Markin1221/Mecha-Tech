@@ -1,0 +1,263 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.mecha_drone",
+    "texture_width": 16,
+    "texture_height": 16,
+    "visible_bounds_width": 8,
+    "visible_bounds_height": 6,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "pivot": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    },
+    {
+     "name": "torso",
+     "parent": "body",
+     "pivot": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    },
+    {
+     "name": "pack",
+     "parent": "torso",
+     "pivot": [
+      0.0,
+      13.5,
+      4.2
+     ]
+    },
+    {
+     "name": "neck",
+     "parent": "torso",
+     "pivot": [
+      0.0,
+      18.0,
+      0.0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck",
+     "pivot": [
+      0.0,
+      18.0,
+      0.0
+     ]
+    },
+    {
+     "name": "jaw",
+     "parent": "head",
+     "pivot": [
+      0.0,
+      20.0,
+      -2.4
+     ]
+    },
+    {
+     "name": "armL_up",
+     "parent": "torso",
+     "pivot": [
+      8.2,
+      16.0,
+      0.0
+     ]
+    },
+    {
+     "name": "armL_low",
+     "parent": "armL_up",
+     "pivot": [
+      8.5,
+      9.0,
+      0.0
+     ]
+    },
+    {
+     "name": "barrelL",
+     "parent": "armL_low",
+     "pivot": [
+      8.5,
+      2.6,
+      0.0
+     ]
+    },
+    {
+     "name": "bitL",
+     "parent": "armL_low",
+     "pivot": [
+      8.5,
+      -0.4,
+      0.0
+     ]
+    },
+    {
+     "name": "prongL0",
+     "parent": "barrelL",
+     "pivot": [
+      8.5,
+      0.4,
+      -1.7
+     ]
+    },
+    {
+     "name": "fingerL0",
+     "parent": "armL_low",
+     "pivot": [
+      8.5,
+      2.2,
+      -1.6
+     ]
+    },
+    {
+     "name": "prongL1",
+     "parent": "barrelL",
+     "pivot": [
+      7.028,
+      0.4,
+      0.85
+     ]
+    },
+    {
+     "name": "fingerL1",
+     "parent": "armL_low",
+     "pivot": [
+      7.114,
+      2.2,
+      0.8
+     ]
+    },
+    {
+     "name": "prongL2",
+     "parent": "barrelL",
+     "pivot": [
+      9.972,
+      0.4,
+      0.85
+     ]
+    },
+    {
+     "name": "fingerL2",
+     "parent": "armL_low",
+     "pivot": [
+      9.886,
+      2.2,
+      0.8
+     ]
+    },
+    {
+     "name": "armR_up",
+     "parent": "torso",
+     "pivot": [
+      -8.2,
+      16.0,
+      0.0
+     ]
+    },
+    {
+     "name": "armR_low",
+     "parent": "armR_up",
+     "pivot": [
+      -8.5,
+      9.0,
+      0.0
+     ]
+    },
+    {
+     "name": "barrelR",
+     "parent": "armR_low",
+     "pivot": [
+      -8.5,
+      2.6,
+      0.0
+     ]
+    },
+    {
+     "name": "bitR",
+     "parent": "armR_low",
+     "pivot": [
+      -8.5,
+      -0.4,
+      0.0
+     ]
+    },
+    {
+     "name": "prongR0",
+     "parent": "barrelR",
+     "pivot": [
+      -8.5,
+      0.4,
+      -1.7
+     ]
+    },
+    {
+     "name": "fingerR0",
+     "parent": "armR_low",
+     "pivot": [
+      -8.5,
+      2.2,
+      -1.6
+     ]
+    },
+    {
+     "name": "prongR1",
+     "parent": "barrelR",
+     "pivot": [
+      -7.028,
+      0.4,
+      0.85
+     ]
+    },
+    {
+     "name": "fingerR1",
+     "parent": "armR_low",
+     "pivot": [
+      -7.114,
+      2.2,
+      0.8
+     ]
+    },
+    {
+     "name": "prongR2",
+     "parent": "barrelR",
+     "pivot": [
+      -9.972,
+      0.4,
+      0.85
+     ]
+    },
+    {
+     "name": "fingerR2",
+     "parent": "armR_low",
+     "pivot": [
+      -9.886,
+      2.2,
+      0.8
+     ]
+    }
+   ]
+  }
+ ]
+}

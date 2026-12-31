@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class ModParticles {
 	public static final SimpleParticleType HIT_BURST = register("hit_burst"), HIT_STREAK = register("hit_streak"),
 		HIT_SPARK = register("hit_spark"), HIT_RING = register("hit_ring"),
-		SLASH = register("slash"), GROUND_CRACK = register("ground_crack");
+		SLASH = register("slash"), GROUND_CRACK = register("ground_crack"), SCORCH = register("scorch");
 
 	private ModParticles() { }
 

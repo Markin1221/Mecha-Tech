@@ -105,6 +105,8 @@ public class ModItems {
 	}, new Item.Properties());
 
 	public static final Item ORBITAL_BEACON = register("orbital_beacon", OrbitalBeaconItem::new, new Item.Properties());
+	/** Só no criativo por enquanto: a receita vem com as partes de kaiju. */
+	public static final Item COLOSSAL_BEACON = register("colossal_beacon", ColossalBeaconItem::new, new Item.Properties());
 	public static final Item WAR_BEACON = register("war_beacon", WarBeaconItem::new, new Item.Properties());
 
 	public static final Item MODULE_STEP_ASSIST = module(ExoModule.STEP_ASSIST);

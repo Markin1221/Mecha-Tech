@@ -7,6 +7,7 @@
 		"HideMechaPilotMixin",
 		"HideMechaHandsMixin",
 		"CameraShakeMixin",
+		"ColossalPilotMixin",
 		"ItemStackRenderStateAccessor"
 	],
 	"injectors": {

@@ -5,6 +5,8 @@ import com.markin.mechatech.client.fx.FxParticle.Style;
 import com.markin.mechatech.entity.HostileMecha;
 import com.markin.mechatech.entity.MechaAnim;
 import com.markin.mechatech.entity.MechaLike;
+import com.markin.mechatech.entity.MechaRig;
+import net.minecraft.world.entity.LivingEntity;
 import com.markin.mechatech.mecha.MechaLayout;
 import com.markin.mechatech.network.MobFxPayload;
 
@@ -30,7 +32,10 @@ public final class MobFx {
 		ClientPlayNetworking.registerGlobalReceiver(MobFxPayload.TYPE, (msg, ctx) -> play(msg));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.level == null || mc.isPaused()) return;
-			for (Entity e : mc.level.entitiesForRendering()) if (e instanceof HostileMecha m && near(m.position(), 48)) ambient(mc.level, m);
+			for (Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof HostileMecha m && near(m.position(), 48)) ambient(mc.level, m);
+				if (e instanceof MechaLike && e instanceof LivingEntity l && l.deathTime > 0 && l.deathTime < HostileMecha.DEATH_BLAST) PlasmaFx.shortCircuit(mc.level, l);
+			}
 		});
 	}
 
@@ -40,7 +45,7 @@ public final class MobFx {
 		return c < 0 ? 0x6FF0E0 : c;
 	}
 
-	private static boolean near(Vec3 p, double r) {
+	static boolean near(Vec3 p, double r) {
 		return Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceToSqr(p) < r * r;
 	}
 
@@ -71,7 +76,7 @@ public final class MobFx {
 			}
 			return;
 		}
-		if (a.windup > 0) {
+		if (a.windup > 0 && a.plasma < 0) { // o plasma tem a carga dele no cano
 			// energia correndo pro peito
 			for (int i = HitFx.scaled(r, 4); i > 0; i--) {
 				Vec3 d = randomDir(r).scale(w * (0.9 + r.nextFloat() * 0.8));
@@ -103,9 +108,30 @@ public final class MobFx {
 		boolean see = near(chest, 64);
 		switch (msg.event()) {
 			case MobFxPayload.WINDUP -> {
+				int id = Math.round(msg.size()), arm = (int) dir.x;
+				if (id == MechaRig.PLASMA) {
+					a.startPlasma(arm, msg.ticks());
+					if (e instanceof HostileMecha) a.startWindup(msg.ticks());
+					PlasmaFx.start((LivingEntity) e, a);
+					return;
+				}
 				a.startWindup(msg.ticks());
+				if (!a.base.isEmpty() && id != MechaRig.NONE) a.play(id, arm, msg.ticks());
 				// o som dura 23 ticks: o tom ajusta pra terminar junto com o golpe
 				sound(level, chest, ModSounds.CHARGE, 0.9f, Mth.clamp(23f / msg.ticks(), 0.7f, 2f));
+			}
+			case MobFxPayload.ANIM -> {
+				int id = Math.round(size);
+				if (id == MechaRig.NONE) a.cancel();
+				else if (!a.base.isEmpty()) {
+					a.play(id, (int) dir.x, msg.ticks());
+					if (id == MechaRig.SHOT) a.plasma = -1;
+					if (id == MechaRig.ROAR && m.layout().frame == MechaLayout.Frame.BEAST) sound(level, chest, ModSounds.ROAR, 1.6f, 1f);
+				}
+			}
+			case MobFxPayload.PLASMA -> {
+				a.firePlasma(msg.ticks(), size);
+				PlasmaFx.fire(level, (LivingEntity) e, a, size, dir);
 			}
 			case MobFxPayload.DASH -> {
 				a.dash = msg.ticks();
@@ -143,6 +169,10 @@ public final class MobFx {
 			}
 			case MobFxPayload.TRANSFORM -> {
 				a.hit((net.minecraft.world.entity.LivingEntity) e, UP, true);
+				if (!a.base.isEmpty()) {
+					a.play(MechaRig.ROAR, 1, 11);
+					if (m.layout().frame == MechaLayout.Frame.BEAST) sound(level, chest, ModSounds.ROAR, 2.2f, 0.85f);
+				}
 				if (see) {
 					explosion(level, r, chest, feet, size, color, hot, 26);
 					for (int i = HitFx.scaled(r, 18); i > 0; i--) {
@@ -176,7 +206,7 @@ public final class MobFx {
 		}
 	}
 
-	private static void shakeAt(Vec3 p, float amount, double range) {
+	static void shakeAt(Vec3 p, float amount, double range) {
 		double d = Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceTo(p);
 		if (d < range) HitFx.shake(amount * (1 - (float) (d / range) * 0.8f));
 	}

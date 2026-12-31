@@ -147,6 +147,54 @@
       }
      ]
     }
+   },
+   {
+    "when": "beast_head_skull",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_head_skull",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
+   },
+   {
+    "when": "beast_head_jaw",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/part/beast_head_jaw",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -1
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -26066
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -9441056
+      }
+     ]
+    }
    }
   ],
   "fallback": {

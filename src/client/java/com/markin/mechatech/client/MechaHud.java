@@ -79,11 +79,12 @@ public final class MechaHud {
 			String act = MechaAbilities.active(d, slot);
 			if (act.isEmpty()) break;
 			icon(g, act, d, rx + 6, y);
-			float cd = (float) m.cooldown(slot) / m.cooldownMax(slot);
+			float cd = (float) m.cooldown(slot) / m.cooldownMax(slot), load = act.equals("plasma_arm") ? com.markin.mechatech.client.fx.PlasmaFx.level(m.anim(), 0) : 0;
 			g.text(font, font.plainSubstrByWidth(Component.translatable("hud.mechatech.key." + slot).append(" ").append(Component.translatable("part.mechatech." + act)).getString(), pw - 30), rx + 26, y, WHITE, false);
 			int bw = pw - 32;
 			g.fill(rx + 26, y + 10, rx + 26 + bw, y + 13, 0xFF1A2A30);
 			g.fill(rx + 26, y + 10, rx + 26 + Math.round(bw * (1 - cd)), y + 13, cd > 0 ? ORANGE : GREEN);
+			if (load > 0) g.fill(rx + 26, y + 10, rx + 26 + Math.round(bw * load), y + 13, load >= 1 ? WHITE : CYAN); // carga do plasma
 			y += 16;
 		}
 		if (m.shield() > 0) g.text(font, Component.translatable("hud.mechatech.shield_on"), rx + pw - 6 - font.width(Component.translatable("hud.mechatech.shield_on")), ry + 4, GREEN, false);

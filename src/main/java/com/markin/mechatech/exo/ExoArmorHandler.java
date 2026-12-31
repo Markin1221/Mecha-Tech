@@ -64,8 +64,10 @@ public final class ExoArmorHandler {
 		for (int i = 0; i < 4; i++) {
 			ItemStack piece = p.getItemBySlot(SLOTS[i]);
 			if (TYPES[i] != module.piece || !ExoArmorItem.hasPower(piece)) continue;
-			return piece.getOrDefault(ModComponents.EXO_MODULES, ItemContainerContents.EMPTY).nonEmptyItemCopyStream()
-				.anyMatch(s -> s.getItem() instanceof ExoModuleItem m && m.module == module);
+			for (var s : piece.getOrDefault(ModComponents.EXO_MODULES, ItemContainerContents.EMPTY).nonEmptyItems()) {
+				if (s.item().value() instanceof ExoModuleItem m && m.module == module) return true;
+			}
+			return false;
 		}
 		return false;
 	}

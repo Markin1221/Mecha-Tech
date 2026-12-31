@@ -24,6 +24,13 @@ import net.minecraft.client.gui.screens.MenuScreens;
 
 public class MechaTechClient implements ClientModInitializer {
 	private static boolean wasRiding;
+	/** Botões de habilidade apertados (0 = direito, 1 = R): ao soltar, o tiro carregado sai. */
+	private static final boolean[] HELD = new boolean[2];
+
+	public static void ability(int slot) {
+		HELD[slot] = true;
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(slot));
+	}
 	private static net.minecraft.client.CameraType previousCamera;
 
 	@Override
@@ -42,36 +49,49 @@ public class MechaTechClient implements ClientModInitializer {
 			ModEntities.BOMB_CRAWLER, ModEntities.SIEGE_TANK, ModEntities.ETHER_WASP, ModEntities.REAPER)) {
 			net.minecraft.client.renderer.entity.EntityRenderers.register(type, com.markin.mechatech.client.render.MechaEntityRenderer::new);
 		}
+		net.minecraft.client.renderer.entity.EntityRenderers.register(com.markin.mechatech.colossal.ColossalEntities.COLOSSAL, com.markin.mechatech.client.render.ColossalRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(com.markin.mechatech.colossal.ColossalEntities.PART, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.MISSILE, com.markin.mechatech.client.render.MissileRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.INVASION, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.WRECK, com.markin.mechatech.client.render.MechaWreckRenderer::new);
-		MenuScreens.register(ModMenus.DISMANTLE, com.markin.mechatech.client.screen.DismantleScreen::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(ModEntities.PLASMA, com.markin.mechatech.client.render.PlasmaRenderer::new);
 		com.markin.mechatech.client.fx.HitFx.register();
 		KeyMapping.Category keys = KeyMapping.Category.register(com.markin.mechatech.MechaTech.id("mechatech"));
 		KeyMapping second = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.second_ability", org.lwjgl.glfw.GLFW.GLFW_KEY_R, keys));
+		KeyMapping seat = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.next_seat", org.lwjgl.glfw.GLFW.GLFW_KEY_V, keys));
 		KeyMapping overdrive = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mechatech.overdrive", org.lwjgl.glfw.GLFW.GLFW_KEY_G, keys));
 		MenuScreens.register(com.markin.mechatech.menu.ModMenus.MECHA_ASSEMBLER, com.markin.mechatech.client.screen.MechaAssemblerScreen::new);
 		// Câmera em 3ª pessoa enquanto pilota o mecha
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			boolean riding = mc.player != null && mc.player.getVehicle() instanceof com.markin.mechatech.entity.MechaEntity;
-			if (riding && !wasRiding) {
+			boolean inside = riding || ColossalHud.colossal() != null;
+			if (inside && !wasRiding) {
 				previousCamera = mc.options.getCameraType();
-				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-			} else if (!riding && wasRiding && previousCamera != null) {
+				mc.options.setCameraType(riding ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			} else if (!inside && wasRiding && previousCamera != null) {
 				mc.options.setCameraType(previousCamera);
 			}
-			wasRiding = riding;
+			wasRiding = inside;
 			MechaHud.tick();
+			ColossalClient.tick(mc, seat, second);
+			DismantleClient.tick(mc);
 			// Tecla R = 2ª habilidade
-			while (second.consumeClick()) if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(1));
+			while (second.consumeClick()) if (riding) ability(1);
+			for (int i = 0; i < 2; i++) {
+				if (!HELD[i] || riding && mc.screen == null && (i == 0 ? mc.options.keyUse : second).isDown()) continue;
+				HELD[i] = false;
+				if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(com.markin.mechatech.network.MechaActionPayload.RELEASE + i));
+			}
 			while (overdrive.consumeClick()) if (riding) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.markin.mechatech.network.MechaActionPayload(com.markin.mechatech.network.MechaActionPayload.OVERDRIVE));
 			ExoClient.tick(mc);
 		});
 		// Painel do piloto (e esconde os corações de montaria do vanilla)
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("mecha_hud"), MechaHud::render);
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("colossal_hud"), ColossalHud::render);
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("dismantle_hud"), DismantleClient::render);
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(
 			net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MOUNT_HEALTH,
-			old -> (g, dt) -> { if (MechaHud.mecha() == null) old.extractRenderState(g, dt); });
+			old -> (g, dt) -> { if (MechaHud.mecha() == null && ColossalHud.colossal() == null) old.extractRenderState(g, dt); });
 
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(com.markin.mechatech.MechaTech.id("exo_hud"), ExoClient::renderHud);
 

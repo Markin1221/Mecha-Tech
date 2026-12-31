@@ -1,0 +1,414 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "pelvis",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/pelvis",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "torso",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/torso",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "head",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/head",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "arm_upR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/arm_upr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "arm_upL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/arm_upl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "arm_lowR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/arm_lowr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "arm_lowL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/arm_lowl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "handR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/handr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "handL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/handl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "leg_upR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/leg_upr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "leg_upL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/leg_upl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "leg_lowR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/leg_lowr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "leg_lowL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/leg_lowl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "footR",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/footr",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "footL",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/footl",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   },
+   {
+    "when": "pod",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mechatech:item/colossal/pod",
+     "tints": [
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 0,
+       "default": -13283217
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 1,
+       "default": -1531078
+      },
+      {
+       "type": "minecraft:custom_model_data",
+       "index": 2,
+       "default": -10950913
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "mechatech:item/colossal/head",
+   "tints": [
+    {
+     "type": "minecraft:custom_model_data",
+     "index": 0,
+     "default": -13283217
+    },
+    {
+     "type": "minecraft:custom_model_data",
+     "index": 1,
+     "default": -1531078
+    },
+    {
+     "type": "minecraft:custom_model_data",
+     "index": 2,
+     "default": -10950913
+    }
+   ]
+  }
+ }
+}

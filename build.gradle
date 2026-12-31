@@ -7,6 +7,10 @@ version = project.mod_version
 group = project.maven_group
 
 repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
+		filter { includeGroup 'com.geckolib' }
+	}
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -45,6 +49,10 @@ dependencies {
 	// Team Reborn Energy: energia compatível com Tech Reborn e outros mods tech
 	implementation "teamreborn:energy:${project.energy_version}"
 	include "teamreborn:energy:${project.energy_version}"
+
+	// Animações dos mechas (vai embutida no jar)
+	implementation("com.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}") { transitive = false } // a Fabric API dela é outra versão
+	include "com.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
 	
 }
 

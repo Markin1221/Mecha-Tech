@@ -29,6 +29,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class PartForgeRenderer implements BlockEntityRenderer<PartForgeBlockEntity, PartForgeRenderer.State> {
 	private final ItemModelResolver items;
+	/** Os braços são sempre iguais: um modelo só pra todas as forjas. */
+	private PartMesh[] arm;
 
 	public PartForgeRenderer(BlockEntityRendererProvider.Context context) {
 		this.items = context.itemModelResolver();
@@ -36,8 +38,6 @@ public class PartForgeRenderer implements BlockEntityRenderer<PartForgeBlockEnti
 
 	public static class State extends BlockEntityRenderState {
 		final ItemStackRenderState part = new ItemStackRenderState();
-		final ItemStackRenderState armLeft = new ItemStackRenderState();
-		final ItemStackRenderState armRight = new ItemStackRenderState();
 		boolean building;
 		float progress, time;
 		Direction facing = Direction.NORTH;
@@ -64,16 +64,19 @@ public class PartForgeRenderer implements BlockEntityRenderer<PartForgeBlockEnti
 		} else {
 			s.part.clear();
 		}
-		ItemStack arm = new ItemStack(ModItems.MINER_ARM);
-		// NONE = usa o modelo 3D do braço (o mesmo da mão), sem ajuste de exibição
-		items.updateForTopItem(s.armLeft, arm, ItemDisplayContext.NONE, be.getLevel(), null, 1);
-		items.updateForTopItem(s.armRight, arm, ItemDisplayContext.NONE, be.getLevel(), null, 2);
+		if (arm == null) {
+			// NONE = usa o modelo 3D do braço (o mesmo da mão), sem ajuste de exibição
+			ItemStackRenderState a = new ItemStackRenderState();
+			items.updateForTopItem(a, new ItemStack(ModItems.MINER_ARM), ItemDisplayContext.NONE, be.getLevel(), null, 1);
+			arm = PartMesh.of(a);
+		}
 	}
 
 	@Override
 	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
 		Direction r = PartForgeBlock.right(s.facing), b = PartForgeBlock.back(s.facing);
 		int light = 0xF000F0;
+		PartMesh.View view = PartMesh.View.of(camera);
 
 		pose.pushPose();
 		// Centro da máquina (a entidade fica no canto da frente-esquerda-baixo)
@@ -99,7 +102,8 @@ public class PartForgeRenderer implements BlockEntityRenderer<PartForgeBlockEnti
 			pose.translate(side * (0.56 - 0.06 * Math.abs(work)), 1.0 + 0.05 * work * side, 0.0);
 			pose.mulPose(Axis.ZP.rotationDegrees(side * (95f + 15f * work)));
 			pose.scale(0.6f, 0.6f, 0.6f);
-			(side < 0 ? s.armLeft : s.armRight).submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
+			pose.translate(-0.5f, -0.5f, -0.5f);
+			for (PartMesh m : arm) m.submit(pose, collector, m.type, light, OverlayTexture.NO_OVERLAY, -1, view);
 			pose.popPose();
 		}
 		pose.popPose();

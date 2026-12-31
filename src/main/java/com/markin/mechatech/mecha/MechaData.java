@@ -47,7 +47,8 @@ public record MechaData(MechaPartData head, MechaPartData torso, MechaPartData a
 	}
 
 	public MechaData withEnergy(int e) {
-		return new MechaData(head, torso, armLeft, armRight, legs, backpack, Math.max(0, Math.min(e, maxEnergy())), extra);
+		int n = Math.max(0, Math.min(e, maxEnergy()));
+		return n == energy ? this : new MechaData(head, torso, armLeft, armRight, legs, backpack, n, extra);
 	}
 
 	public MechaData withExtra(MechaExtra x) {

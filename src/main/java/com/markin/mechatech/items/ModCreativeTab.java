@@ -35,6 +35,7 @@ public class ModCreativeTab {
 				output.accept(ModItems.DISMANTLE_KEY);
 				output.accept(ModItems.LOCK_MODULE);
 				output.accept(ModItems.ORBITAL_BEACON);
+				output.accept(ModItems.COLOSSAL_BEACON);
 				output.accept(ModItems.WAR_BEACON);
 				output.accept(ModItems.ENERGY_CELL);
 				output.accept(ModItems.REINFORCED_CORE);

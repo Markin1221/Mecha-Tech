@@ -72,7 +72,8 @@ public class AlloySmelterBlockEntity extends MachineBlockEntity implements MenuP
 		if (!(level instanceof ServerLevel serverLevel)) return;
 
 		AlloyInput input = new AlloyInput(be.items.get(0), be.items.get(1));
-		Optional<RecipeHolder<AlloySmeltingRecipe>> recipe = be.findRecipe(serverLevel, input);
+		// Vazia não procura receita
+		Optional<RecipeHolder<AlloySmeltingRecipe>> recipe = be.items.get(0).isEmpty() && be.items.get(1).isEmpty() ? Optional.empty() : be.findRecipe(serverLevel, input);
 
 		boolean working = false;
 		if (recipe.isPresent() && be.canOutput(recipe.get().value().assemble(input))) {

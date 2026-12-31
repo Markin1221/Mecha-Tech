@@ -36,6 +36,7 @@ public class MechaTech implements ModInitializer {
 		ModCreativeTab.initialize();
 		ModWorldGen.initialize();
 		com.markin.mechatech.entity.ModEntities.initialize();
+		com.markin.mechatech.colossal.ColossalEntities.initialize();
 		com.markin.mechatech.entity.MechaAbilities.register();
 		com.markin.mechatech.entity.HitFeedback.register();
 		ExoArmorHandler.register();

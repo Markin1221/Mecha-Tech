@@ -3,7 +3,8 @@
 	"package": "com.markin.mechatech.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"MechaTechMixin"
+		"MechaTechMixin",
+		"LevelPartsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
